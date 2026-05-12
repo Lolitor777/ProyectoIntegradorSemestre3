@@ -3,8 +3,15 @@ package main.views;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
+import java.io.File;
+import java.net.URL;
 
 public class LoginView extends JFrame {
+
+    private JTextField txtUser;
+    private JPasswordField txtPass;
+    private JButton btnLogin;
+
     private final Color COLOR_GRANATE = new Color(206, 38, 38);
     private final Color COLOR_CREMA = new Color(251, 249, 241);
     private final Color COLOR_TEXTO = new Color(51, 51, 51);
@@ -38,29 +45,40 @@ public class LoginView extends JFrame {
         loginCard.setOpaque(false);
         loginCard.setLayout(null);
 
-        
+
         JLabel lblLogo = new JLabel();
-        // Cargamos la imagen desde la carpeta de recursos/icons
         try {
-            // Ajusta la ruta según tu estructura de carpetas
-            ImageIcon iconOriginal = new ImageIcon(getClass().getResource("/resources/icons/logo_cob.png"));
-            // Escalamos el logo para que quepa bien en la tarjeta (ej: 250px de ancho)
+            URL imageUrl = getClass().getResource("/images/logo_cob.png");
+            if (imageUrl == null) {
+                File imageFile = new File(System.getProperty("user.dir") + File.separator + "resources" + File.separator + "images" + File.separator + "logo_cob.png");
+                if (imageFile.exists()) {
+                    imageUrl = imageFile.toURI().toURL();
+                }
+            }
+
+            if (imageUrl == null) {
+                throw new IllegalStateException("No se encontró logo_cob.png en classpath ni en resources/images");
+            }
+
+            ImageIcon iconOriginal = new ImageIcon(imageUrl);
             Image imgEscalada = iconOriginal.getImage().getScaledInstance(250, -1, Image.SCALE_SMOOTH);
             lblLogo.setIcon(new ImageIcon(imgEscalada));
+
         } catch (Exception e) {
             System.out.println("Error cargando el logo: " + e.getMessage());
-            lblLogo.setText("LOGO COB"); // Texto de respaldo
+            lblLogo.setText("LOGO COB");
         }
-        lblLogo.setBounds(55, 30, 250, 100); // Posición centrada arriba
+        lblLogo.setHorizontalAlignment(SwingConstants.CENTER);
+        lblLogo.setBounds(50, 20, 250, 120);
         loginCard.add(lblLogo);
 
 
-        // Campos
+        
         JLabel lblUser = new JLabel("Usuario:");
         lblUser.setBounds(40, 130, 100, 20);
         loginCard.add(lblUser);
 
-        JTextField txtUser = new JTextField();
+        txtUser = new JTextField();
         txtUser.setBounds(40, 155, 270, 35);
         loginCard.add(txtUser);
 
@@ -68,12 +86,12 @@ public class LoginView extends JFrame {
         lblPass.setBounds(40, 210, 100, 20);
         loginCard.add(lblPass);
 
-        JPasswordField txtPass = new JPasswordField();
+        txtPass = new JPasswordField();
         txtPass.setBounds(40, 235, 270, 35);
         loginCard.add(txtPass);
 
         
-        JButton btnLogin = new JButton("INGRESAR");
+        btnLogin = new JButton("INGRESAR");
         btnLogin.setBounds(40, 320, 270, 45);
         btnLogin.setBackground(COLOR_GRANATE);
         btnLogin.setForeground(Color.WHITE);
@@ -83,5 +101,18 @@ public class LoginView extends JFrame {
         loginCard.add(btnLogin);
 
         mainPanel.add(loginCard);
-}
+
+    }
+
+    public JTextField getTxtUser() { 
+            return txtUser; 
+    }
+    
+    public JPasswordField getTxtPass() { 
+        return txtPass; 
+    }
+
+    public JButton getBtnLogin() { 
+        return btnLogin; 
+    }
 }

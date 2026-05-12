@@ -4,6 +4,7 @@ public class Persona {
     private int idPersona;
     private String nombrePersona;
     private String telefono;
+    private String password;
     private String correoElectronico;
     private String direccion;
     private int idRol;
@@ -25,6 +26,12 @@ public class Persona {
     }
     public void setTelefono(String telefono) {
         this.telefono = telefono;
+    }
+    public String getPassword() {
+        return password;
+    }
+    public void setPassword(String password) {
+        this.password = password;
     }
     public String getCorreoElectronico() {
         return correoElectronico;

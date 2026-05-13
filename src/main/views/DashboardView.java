@@ -2,15 +2,15 @@ package main.views;
 
 import javax.swing.*;
 import javax.swing.border.Border;
+
+import main.controllers.AsesorController;
+
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.geom.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import java.sql.Connection;
-import java.sql.SQLException;
 
 /**
  * Clase principal que representa la ventana del sistema SGS.
@@ -159,7 +159,7 @@ public class DashboardView extends JFrame implements ActionListener {
         modules.add(createModuleButton(loadImageIcon("boton facturacion.jpg", 90, 90), "Facturación"));
         modules.add(createModuleButton(loadImageIcon("boton Control de Insumos.jpg", 90, 90), "Control de Insumos"));
         modules.add(createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes"));
-        modules.add(createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90), "Configuración"));
+        modules.add(createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90), "Registrar empleado"));
 
         modulesWrapper.add(sectionTitle, BorderLayout.NORTH);
         modulesWrapper.add(modules, BorderLayout.CENTER);
@@ -233,11 +233,21 @@ public class DashboardView extends JFrame implements ActionListener {
         return footer;
     }
 
+    
     @Override
     public void actionPerformed(ActionEvent e) {
-        String command = e.getActionCommand();
-        JOptionPane.showMessageDialog(this, "Abrir módulo: " + command,
-                "Navegación SGS", JOptionPane.INFORMATION_MESSAGE);
+        if (e.getSource() instanceof JButton) {
+            JButton btn = (JButton) e.getSource();
+            String command = btn.getActionCommand();
+
+            // Cambiamos la lógica para abrir el Listado primero
+            if (command.equals("Registrar empleado")) { 
+                ListadoAsesoresView vistaLista = new ListadoAsesoresView(this);
+                // Iniciamos el controlador en modo "Listado"
+                new AsesorController(vistaLista); 
+                vistaLista.setVisible(true);
+            }
+        }
     }
 
    

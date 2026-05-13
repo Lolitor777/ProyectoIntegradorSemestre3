@@ -14,7 +14,6 @@ public class LoginView extends JFrame {
 
     private final Color COLOR_GRANATE = new Color(206, 38, 38);
     private final Color COLOR_CREMA = new Color(251, 249, 241);
-    private final Color COLOR_TEXTO = new Color(51, 51, 51);
 
     public LoginView() {
         setTitle("COB - Iniciar Sesión");

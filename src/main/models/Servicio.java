@@ -6,19 +6,34 @@ public class Servicio {
     private double precio;
     private int comisionServicio;
     private Integer idInsumo; // Puede ser null si el servicio no requiere insumos iniciales
-
-    public Servicio(String nombre, double precio, int comisionServicio, Integer idInsumo) {
+    public int getIdServicio() {
+        return idServicio;
+    }
+    public void setIdServicio(int idServicio) {
+        this.idServicio = idServicio;
+    }
+    public String getNombre() {
+        return nombre;
+    }
+    public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+    public double getPrecio() {
+        return precio;
+    }
+    public void setPrecio(double precio) {
         this.precio = precio;
+    }
+    public int getComisionServicio() {
+        return comisionServicio;
+    }
+    public void setComisionServicio(int comisionServicio) {
         this.comisionServicio = comisionServicio;
+    }
+    public Integer getIdInsumo() {
+        return idInsumo;
+    }
+    public void setIdInsumo(Integer idInsumo) {
         this.idInsumo = idInsumo;
     }
-
-    // Getters y Setters
-    public int getIdServicio() { return idServicio; }
-    public void setIdServicio(int idServicio) { this.idServicio = idServicio; }
-    public String getNombre() { return nombre; }
-    public double getPrecio() { return precio; }
-    public int getComisionServicio() { return comisionServicio; }
-    public Integer getIdInsumo() { return idInsumo; }
 }

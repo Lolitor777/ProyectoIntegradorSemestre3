@@ -7,7 +7,6 @@ import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
 import main.controllers.ControladorReportes;
 import main.controllers.ServicioController;
-import main.controllers.InsumoController;
 
 import java.awt.*;
 import java.awt.event.*;

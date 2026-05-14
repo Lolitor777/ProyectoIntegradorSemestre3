@@ -16,6 +16,19 @@
         "librerias/poi-ooxml-full-5.2.3.jar",
         "librerias/SparseBitSet-1.2.jar",
         "librerias/xmlbeans-5.1.1.jar",
-        "librerias/log4j-api-2.18.0.jar"
+        "librerias/log4j-api-2.18.0.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\commons-codec-1.15.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\commons-collections4-4.4.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\commons-compress-1.21.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\commons-io-2.11.0.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\iText-5.0.5.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\jcalendar-1.4.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\log4j-api-2.18.0.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\mysql-connector-j-9.3.0.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\poi-5.2.3.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\poi-ooxml-5.2.3.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\poi-ooxml-full-5.2.3.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\SparseBitSet-1.2.jar",
+        "c:\\Users\\Malolo\\Desktop\\librerias\\xmlbeans-5.1.1.jar"
     ]
 }

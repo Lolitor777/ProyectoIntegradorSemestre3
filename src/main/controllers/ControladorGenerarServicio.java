@@ -1,15 +1,21 @@
 package main.controllers;
 
-
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.JOptionPane;
 
+import main.models.dao.FacturaDAO;
+import main.models.dao.GenerarServicioDAO;
+import main.models.dao.InsumosDAO;
+import main.models.dao.MetodoPagoDAO;
+import main.models.dao.PersonaDAO;
+import main.models.dao.ServicioDAO;
 import main.views.VistaGenerarServicio;
 
 class InsumoUsado {
@@ -25,29 +31,36 @@ class InsumoUsado {
 public class ControladorGenerarServicio {
 
     private VistaGenerarServicio vista;
-    private final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
-    private final String USER = "root";
-    private final String PASS = "Carvajal.1539";
-
-    // Variables de estado
     private int contadorServicios = 0;
     private double totalFactura = 0;
     private double totalComisionesAsesor = 0;
     private int idClienteActual = -1;
     private int idAsesorActual = -1;
     private int idServicioActual = -1;
-
-    // Lista para el descuento de inventario
+    private GenerarServicioDAO gsDAO;
+    private PersonaDAO pDAO;
+    private ServicioDAO serDAO;
+    private InsumosDAO insumoDAO;
+    private MetodoPagoDAO mpDAO;
+    private FacturaDAO facDAO;
+    private static final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
+    private static final String USER = "root";
+    private static final String PASS = "Carvajal.1539";
     private List<InsumoUsado> listaInsumosFactura = new ArrayList<>();
 
     public ControladorGenerarServicio(VistaGenerarServicio vista) {
         this.vista = vista;
+        this.gsDAO = new GenerarServicioDAO();
+        this.pDAO = new PersonaDAO();
+        this.serDAO = new ServicioDAO();
+        this.insumoDAO = new InsumosDAO();
+        this.mpDAO = new MetodoPagoDAO();
+        this.facDAO = new FacturaDAO();
 
-        // Carga inicial de datos
-        cargarAsesores();
-        cargarServicios();
-        cargarInsumos();
-        cargarMetodosPago();
+        pDAO.cargarComboAsesores(vista);
+        serDAO.cargarServicios(vista);
+        insumoDAO.cargarInsumos(vista);
+        mpDAO.cargarMetodosPago(vista);
 
         // Listeners de botones
         this.vista.btnAñadirServicio.addActionListener(e -> añadirServicioAlRecuadro());
@@ -76,166 +89,40 @@ public class ControladorGenerarServicio {
     }
 
     private void buscarClientePorTelefono() {
-        String telefono = vista.txtTelefono.getText().trim();
-        if (telefono.isEmpty())
-            return;
+        Map<String, String> cliente = pDAO.consultarClientePorTelefono(vista, idClienteActual);
 
-        // CORRECCIÓN: Agregamos id_persona al SELECT
-        String sql = "SELECT id_persona, nombre_persona, correo_electronico, direccion FROM personas WHERE telefono = ? AND id_rol = 3";
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, telefono);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                // Guardamos el ID en la variable global para la factura
-                this.idClienteActual = rs.getInt("id_persona");
-
-                // Llenamos los campos en la vista
-                vista.txtNombreCliente.setText(rs.getString("nombre_persona"));
-                vista.txtCorreo.setText(rs.getString("correo_electronico"));
-                vista.txtDireccion.setText(rs.getString("direccion"));
-
-                JOptionPane.showMessageDialog(vista, "Cliente encontrado y cargado.");
-            }
-        } catch (SQLException ex) {
-            System.err.println("Error al buscar cliente: " + ex.getMessage());
-        }
+        vista.txtNombreCliente.setText(cliente.get("nombre"));
+        vista.txtCorreo.setText(cliente.get("correo"));
+        vista.txtDireccion.setText(cliente.get("direccion"));
+        this.idClienteActual = Integer.parseInt(cliente.get("id"));
     }
 
     private void verificarOInsertarCliente() {
-        String nombre = vista.txtNombreCliente.getText().trim();
-        String tel = vista.txtTelefono.getText().trim();
-        String correo = vista.txtCorreo.getText().trim();
-        String dir = vista.txtDireccion.getText().trim();
-
-        if (nombre.isEmpty() || tel.isEmpty()) {
-            JOptionPane.showMessageDialog(vista, "Nombre y Teléfono son obligatorios.");
-            return;
-        }
-
-        // Primero verificamos si ya existe para no duplicar
-        String sqlCheck = "SELECT id_persona FROM personas WHERE telefono = ?";
-        String sqlInsert = "INSERT INTO personas (nombre_persona, telefono, correo_electronico, direccion, id_rol) VALUES (?, ?, ?, ?, 3)";
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
-            PreparedStatement psCheck = con.prepareStatement(sqlCheck);
-            psCheck.setString(1, tel);
-            ResultSet rs = psCheck.executeQuery();
-
-            if (rs.next()) {
-                idClienteActual = rs.getInt("id_persona");
-                JOptionPane.showMessageDialog(vista, "El cliente ya está registrado. Puede proceder con el servicio.");
-            } else {
-                // Si no existe, lo insertamos con id_rol = 3 (Cliente)
-                PreparedStatement psIns = con.prepareStatement(sqlInsert);
-                psIns.setString(1, nombre);
-                psIns.setString(2, tel);
-                psIns.setString(3, correo);
-                psIns.setString(4, dir);
-                psIns.executeUpdate();
-                JOptionPane.showMessageDialog(vista, "Cliente registrado exitosamente.");
-            }
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(vista, "Error en la base de datos: " + ex.getMessage());
-        }
-    }
-
-    private void cargarAsesores() {
-        String sql = "SELECT nombre_persona FROM personas WHERE id_rol = 2";
-
-        // Limpiamos el combo por si acaso hay datos previos
-        vista.cbAsesores.removeAllItems();
-        vista.cbAsesores.addItem("Seleccione un asesor...");
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                vista.cbAsesores.addItem(rs.getString("nombre_persona"));
-            }
-
-        } catch (SQLException ex) {
-            System.err.println("Error al cargar asesores: " + ex.getMessage());
-        }
-    }
-
-    private void cargarServicios() {
-        String sql = "SELECT nombre FROM servicios";
-        vista.cbServicios.removeAllItems();
-        vista.cbServicios.addItem("Seleccione un servicio...");
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery(sql)) {
-
-            while (rs.next()) {
-                vista.cbServicios.addItem(rs.getString("nombre"));
-            }
-        } catch (SQLException ex) {
-            System.err.println("Error al cargar servicios: " + ex.getMessage());
-        }
-    }
-
-    private void cargarInsumos() {
-        String sql = "SELECT nombre FROM insumos";
-        vista.cbInsumos.removeAllItems();
-        vista.cbInsumos.addItem("Seleccione un insumo...");
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery(sql)) {
-
-            while (rs.next()) {
-                vista.cbInsumos.addItem(rs.getString("nombre"));
-            }
-        } catch (SQLException ex) {
-            System.err.println("Error al cargar insumos: " + ex.getMessage());
-        }
+        idClienteActual = gsDAO.verificarOInsertarCliente(vista);
     }
 
     private void añadirServicioAlRecuadro() {
+
         String servicio = (String) vista.cbServicios.getSelectedItem();
         String asesor = (String) vista.cbAsesores.getSelectedItem();
 
         if (servicio.equals("Seleccione un servicio...") || asesor.equals("Seleccione un asesor...")) {
-            JOptionPane.showMessageDialog(vista, "Seleccione Asesor y Servicio.");
-            return;
+            JOptionPane.showMessageDialog(vista, "Debe seleccionar por lo menos un servicio y un asesor.");
         }
 
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
-            // Obtener datos del Servicio
-            PreparedStatement psS = con
-                    .prepareStatement("SELECT id_servicio, precio, comision_servicio FROM servicios WHERE nombre = ?");
-            psS.setString(1, servicio);
-            ResultSet rsS = psS.executeQuery();
+        Map<String, Number> detalleFactura = gsDAO.consultarDatosServicio(vista, servicio, asesor);
 
-            if (rsS.next()) {
-                idServicioActual = rsS.getInt("id_servicio");
-                double precio = rsS.getDouble("precio");
-                double comision = (precio * rsS.getInt("comision_servicio")) / 100;
+        double precio = (Double) detalleFactura.get("precio");
+        double comision = (Double) detalleFactura.get("comision");
 
-                totalFactura += precio;
-                totalComisionesAsesor += comision;
-                contadorServicios++;
+        idServicioActual = (Integer) detalleFactura.get("id_servicio");
+        idAsesorActual = (Integer) detalleFactura.get("id_asesor");
+        totalFactura += precio;
+        totalComisionesAsesor += comision;
+        contadorServicios++;
 
-                // Obtener ID del Asesor
-                PreparedStatement psA = con
-                        .prepareStatement("SELECT id_persona FROM personas WHERE nombre_persona = ?");
-                psA.setString(1, asesor);
-                ResultSet rsA = psA.executeQuery();
-                if (rsA.next())
-                    idAsesorActual = rsA.getInt("id_persona");
-
-                vista.txtAreaDetalle.append(String.format("\nServicio %d: %s\n\tPrecio: %.2f  Comisión: %.2f\n",
-                        contadorServicios, servicio, precio, comision));
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-        }
+        vista.txtAreaDetalle.append(String.format("\nServicio %d: %s\n\tPrecio: %.2f  Comisión: %.2f\n",
+                contadorServicios, servicio, precio, comision));
     }
 
     private void añadirInsumoAlRecuadro() {
@@ -247,24 +134,14 @@ public class ControladorGenerarServicio {
             return;
         }
 
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                PreparedStatement ps = con.prepareStatement("SELECT costo FROM insumos WHERE nombre = ?")) {
+        Map<String, Number> detalleInsumo = gsDAO.consultarCostoInsumo(vista, insumo, cantStr);
 
-            ps.setString(1, insumo);
-            ResultSet rs = ps.executeQuery();
+        int cantidad = (Integer) detalleInsumo.get("cantidad");
+        double costo = (Double) detalleInsumo.get("costo");
 
-            if (rs.next()) {
-                int cantidad = Integer.parseInt(cantStr);
-                double costo = rs.getDouble("costo") * cantidad;
-
-                totalComisionesAsesor -= costo; // Resta de la comisión del asesor
-                listaInsumosFactura.add(new InsumoUsado(insumo, cantidad));
-
-                vista.txtAreaDetalle.append(String.format("\t\t%-15s x %-3d %-15.2f\n", insumo, cantidad, costo));
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(vista, "Error en insumo: " + ex.getMessage());
-        }
+        totalComisionesAsesor -= costo;
+        listaInsumosFactura.add(new InsumoUsado(insumo, cantidad));
+        vista.txtAreaDetalle.append(String.format("\t\t%-15s x %-3d %-15.2f\n", insumo, cantidad, costo));
     }
 
     private void guardarFacturaBD() {
@@ -273,67 +150,34 @@ public class ControladorGenerarServicio {
             return;
         }
 
-        String pago = (String) vista.cbMetodosPago.getSelectedItem();
-        double pctPago = 0;
-        int idPago = 1;
-
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS)) {
-            // Consultar método de pago
-            PreparedStatement psP = con.prepareStatement("SELECT id_pago, comision_pago FROM metodo_pago WHERE tipo_pago = ?");
-            psP.setString(1, pago);
-            ResultSet rsP = psP.executeQuery();
-            if (rsP.next()) {
-                idPago = rsP.getInt("id_pago");
-                pctPago = rsP.getDouble("comision_pago");
-            }
-
-            double recargo = (totalFactura * pctPago) / 100;
-            double bruto = totalFactura + recargo;
-            double neto = bruto - totalComisionesAsesor;
-
-            String sql = "INSERT INTO facturas (fecha, total_factura, comision_asesor, id_servicio, id_persona, id_asesor, id_metodo_pago) VALUES (NOW(),?,?,?,?,?,?)";
-            PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            ps.setDouble(1, bruto);
-            ps.setDouble(2, totalComisionesAsesor);
-            ps.setInt(3, idServicioActual);
-            ps.setInt(4, idClienteActual);
-            ps.setInt(5, idAsesorActual);
-            ps.setInt(6, idPago);
-
-            ps.executeUpdate();
-            ResultSet rsK = ps.getGeneratedKeys();
-
-            if (rsK.next()) {
-                int folio = rsK.getInt(1);
-                descontarInsumosBD(); // Descontar stock
-                
-                vista.txtAreaDetalle.append("\n" + "=".repeat(40));
-                vista.txtAreaDetalle.append(String.format("\nTOTAL BRUTO: %.2f\nCOMISION TOTAL: %.2f\nTOTAL NETO: %.2f", bruto, totalComisionesAsesor, neto));
-                vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + "=".repeat(40));
-
-                exportarFacturaPDF(folio);
-                JOptionPane.showMessageDialog(vista, "Factura #" + folio + " registrada.");
-                vista.btnFinalizarServicio.setEnabled(false);
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
+        if (vista.cbMetodosPago.getSelectedIndex() <= 0) {
+            JOptionPane.showMessageDialog(vista, "Por favor, seleccione un método de pago.");
+            return;
         }
-    }
 
-    private void cargarMetodosPago() {
-        String sql = "SELECT tipo_pago FROM metodo_pago";
-        vista.cbMetodosPago.removeAllItems();
-        vista.cbMetodosPago.addItem("Seleccione método de pago...");
+        String nombrePago = (String) vista.cbMetodosPago.getSelectedItem();
+        Map<String, Number> detalleMetodoPago = mpDAO.consultarCosto(nombrePago);
 
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery(sql)) {
+        double comisionPago = (Double) detalleMetodoPago.get("comision_pago");
+        int idPago = (Integer) detalleMetodoPago.get("id_pago");
 
-            while (rs.next()) {
-                vista.cbMetodosPago.addItem(rs.getString("tipo_pago"));
-            }
-        } catch (SQLException ex) {
-            System.err.println("Error al cargar métodos de pago: " + ex.getMessage());
+        double recargo = (totalFactura * comisionPago) / 100;
+        double bruto = totalFactura + recargo;
+        double neto = bruto - totalComisionesAsesor;
+
+        int folio = facDAO.guardarFacturaBD(vista, contadorServicios, idClienteActual, bruto, totalComisionesAsesor,
+                idServicioActual, idAsesorActual, idPago);
+
+        if (folio != 0) {
+            descontarInsumosBD();
+
+            vista.txtAreaDetalle.append("\n" + "=".repeat(40));
+            vista.txtAreaDetalle.append(String.format("\nTOTAL BRUTO: %.2f\nCOMISION TOTAL: %.2f\nTOTAL NETO: %.2f",
+                    bruto, totalComisionesAsesor, neto));
+            vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + "=".repeat(40));
+
+            exportarFacturaPDF(folio);
+            vista.btnFinalizarServicio.setEnabled(false);
         }
     }
 
@@ -358,7 +202,6 @@ public class ControladorGenerarServicio {
 
         } catch (Exception e) {
             System.err.println("Error al crear PDF: " + e.getMessage());
-            // Backup: Si falla el PDF, lo guarda como TXT para no perder la info
             try (java.io.FileWriter fw = new java.io.FileWriter(rutaCarpeta + idFactura + ".txt")) {
                 fw.write(contenido);
             } catch (Exception ex) {
@@ -367,9 +210,9 @@ public class ControladorGenerarServicio {
         }
     }
 
-   private void descontarInsumosBD() {
+    private void descontarInsumosBD() {
         try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-             PreparedStatement ps = con.prepareStatement("UPDATE insumos SET stock = stock - ? WHERE nombre = ?")) {
+                PreparedStatement ps = con.prepareStatement("UPDATE insumos SET stock = stock - ? WHERE nombre = ?")) {
             for (InsumoUsado i : listaInsumosFactura) {
                 ps.setInt(1, i.cantidad);
                 ps.setString(2, i.nombre);

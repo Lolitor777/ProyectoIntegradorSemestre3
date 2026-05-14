@@ -7,6 +7,7 @@ import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
 import main.controllers.ControladorReportes;
 import main.controllers.ServicioController;
+import main.controllers.InsumoController;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -254,8 +255,8 @@ public class DashboardView extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() instanceof JButton) {
-            JButton btn = (JButton) e.getSource();
-            String command = btn.getActionCommand();
+        JButton btn = (JButton) e.getSource();
+        String command = btn.getActionCommand();
 
             if (command.equals("Catálogo Servicios\ny Tarifas")) {
                 VistaCatalogoServicios vistaServicios = new VistaCatalogoServicios();
@@ -280,8 +281,14 @@ public class DashboardView extends JFrame implements ActionListener {
                 new ControladorReportes(vistaReportes);
                 vistaReportes.setVisible(true);
             }
+        
+        if (command.equals("Control de Insumos")) { 
+            VistaInsumos vistaInsumo = new VistaInsumos();;
+            vistaInsumo.setVisible(true);
         }
     }
+}
+    
 
     private Icon loadImageIcon(String filename, int width, int height) {
         // Intentar múltiples ubicaciones

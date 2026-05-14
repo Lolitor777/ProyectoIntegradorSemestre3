@@ -2,10 +2,8 @@ package main.views;
 
 import javax.swing.*;
 import javax.swing.border.Border;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionListener;
 /**
  * Clase que representa la ventana de control de insumos del sistema SGS.
  */
@@ -14,7 +12,6 @@ public class VistaInsumos extends JFrame {
    private static final Color COLOR_BACKGROUND = new Color(255, 253, 235);
     private static final Color COLOR_CARD = new Color(255, 255, 255);
     private static final Color COLOR_PRIMARY = new Color(125, 170, 203);
-    private static final Color COLOR_TEXT = new Color(51, 51, 51);
 
     // Campos públicos para que el controlador los acceda fácilmente
     public JTextField nombreField;

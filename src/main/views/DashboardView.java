@@ -4,6 +4,8 @@ import javax.swing.*;
 import javax.swing.border.Border;
 
 import main.controllers.AsesorController;
+import main.controllers.InventarioController;
+import main.models.dao.InsumoDAO;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -237,18 +239,32 @@ public class DashboardView extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() instanceof JButton) {
-            JButton btn = (JButton) e.getSource();
-            String command = btn.getActionCommand();
+        JButton btn = (JButton) e.getSource();
+        String command = btn.getActionCommand();
 
-            // Cambiamos la lógica para abrir el Listado primero
-            if (command.equals("Registrar empleado")) { 
-                ListadoAsesoresView vistaLista = new ListadoAsesoresView(this);
-                // Iniciamos el controlador en modo "Listado"
-                new AsesorController(vistaLista); 
-                vistaLista.setVisible(true);
-            }
+        if (command.equals("Registrar empleado")) { 
+            ListadoAsesoresView vistaLista = new ListadoAsesoresView(this);
+            new AsesorController(vistaLista); 
+            vistaLista.setVisible(true);
+        }
+
+        // CORRECCIÓN AQUÍ PARA INSUMOS:
+        if (command.equals("Control de Insumos")) { 
+            // 1. Creamos la vista corregida
+            VistaInsumos vistaInsumo = new VistaInsumos();
+            
+            // 2. Creamos el DAO que conecta a MySQL
+            InsumoDAO daoInv = new InsumoDAO();
+            
+            // 3. Pasamos AMBOS al controlador (antes pasabas null en el DAO)
+            new InventarioController(vistaInsumo, daoInv);
+            
+            vistaInsumo.setVisible(true);
+            vistaInsumo.setLocationRelativeTo(null);
         }
     }
+}
+    
 
    
     private Icon loadImageIcon(String filename, int width, int height) {

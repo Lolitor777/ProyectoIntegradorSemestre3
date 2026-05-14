@@ -7,9 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RolDAO {
+
     public List<Rol> listarRoles() {
         List<Rol> lista = new ArrayList<>();
-        String sql = "SELECT * FROM roles";
+        String sql = "SELECT * FROM roles WHERE id_rol != 3";
         try (Connection cn = DatabaseConnection.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {

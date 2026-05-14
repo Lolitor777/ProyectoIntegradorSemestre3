@@ -4,12 +4,17 @@ import javax.swing.*;
 import javax.swing.border.Border;
 
 import main.controllers.AsesorController;
+import main.controllers.ControladorGenerarServicio;
+import main.controllers.ControladorReportes;
+import main.controllers.ServicioController;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.sql.*;
+
 import javax.imageio.ImageIO;
 
 /**
@@ -25,16 +30,25 @@ public class DashboardView extends JFrame implements ActionListener {
     private static final Color COLOR_SECONDARY = new Color(232, 219, 179);
     private static final Color COLOR_ACCENT = new Color(206, 38, 38);
     private static final Color COLOR_TEXT = new Color(51, 51, 51);
+    private JLabel lblServiciosHoy;
+    private JLabel lblIngresosHoy;
+    private JLabel lblClientesHoy;
 
-    
     public DashboardView() {
         super("Control Operativo de Belleza - SGS");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         initUI();
+
+        Timer timerRefresco = new Timer(300000, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                actualizarIndicadoresReales();
+            }
+        });
+        timerRefresco.start();
     }
 
-    
     private void initUI() {
         JPanel root = new JPanel(new BorderLayout(20, 20));
         root.setBackground(COLOR_BACKGROUND);
@@ -67,9 +81,8 @@ public class DashboardView extends JFrame implements ActionListener {
         adminButton.setBackground(COLOR_CARD);
         adminButton.setForeground(COLOR_TEXT.darker());
         adminButton.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-            BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
+                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
         adminButton.setFocusPainted(false);
         adminButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         adminButton.setMaximumSize(new Dimension(120, 80));
@@ -78,9 +91,8 @@ public class DashboardView extends JFrame implements ActionListener {
 
         headerLeft.add(adminButton);
         headerLeft.add(Box.createVerticalStrut(10));
-        //headerLeft.add(salonLabel);
+        // headerLeft.add(salonLabel);
 
-       
         JLabel logo = new JLabel(loadImageIcon("logo_cob.png", 500, 120));
         logo.setHorizontalAlignment(SwingConstants.CENTER);
         logo.setPreferredSize(new Dimension(500, 120));
@@ -98,6 +110,8 @@ public class DashboardView extends JFrame implements ActionListener {
         content.add(createInfoPanel(), BorderLayout.NORTH);
         content.add(createModulesPanel(), BorderLayout.CENTER);
 
+        actualizarIndicadoresReales();
+
         return content;
     }
 
@@ -105,25 +119,31 @@ public class DashboardView extends JFrame implements ActionListener {
         JPanel infoPanel = new JPanel(new GridLayout(1, 3, 20, 20));
         infoPanel.setOpaque(false);
 
-        infoPanel.add(createIndicatorCard("Servicios Hoy", "24", "boton servicios hoy.jpg", COLOR_PRIMARY));
-        infoPanel.add(createIndicatorCard("Ingresos Hoy", "$850.000", "boton ingresos hoy.jpg", COLOR_SECONDARY));
-        infoPanel.add(createIndicatorCard("Clientes Atendidos", "18", "boton clientes atendidos.jpg", COLOR_ACCENT));
+        // Inicializamos las etiquetas globales
+        lblServiciosHoy = new JLabel("0");
+        lblIngresosHoy = new JLabel("$0");
+        lblClientesHoy = new JLabel("0");
+
+        infoPanel.add(createIndicatorCard("Servicios Hoy", lblServiciosHoy, "boton servicios hoy.jpg", COLOR_PRIMARY));
+        infoPanel.add(createIndicatorCard("Ingresos Hoy", lblIngresosHoy, "boton ingresos hoy.jpg", COLOR_SECONDARY));
+        infoPanel.add(createIndicatorCard("Clientes Atendidos", lblClientesHoy, "boton clientes atendidos.jpg",
+                COLOR_ACCENT));
+
+        // Ejecutamos la carga inicial de datos
+        actualizarIndicadoresReales();
 
         return infoPanel;
     }
 
-    private JPanel createIndicatorCard(String label, String value, String imageName, Color accent) {
+    private JPanel createIndicatorCard(String label, JLabel valueLabel, String imageName, Color accent) {
         JPanel card = new JPanel(new BorderLayout(10, 10));
         card.setBackground(COLOR_CARD);
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-            BorderFactory.createEmptyBorder(18, 18, 18, 18)
-        ));
+                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
 
         JLabel icon = new JLabel(loadImageIcon(imageName, 48, 48));
-        icon.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JLabel valueLabel = new JLabel(value);
         valueLabel.setForeground(COLOR_TEXT.darker());
         valueLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
 
@@ -154,9 +174,9 @@ public class DashboardView extends JFrame implements ActionListener {
         JPanel modules = new JPanel(new GridLayout(2, 3, 20, 20));
         modules.setOpaque(false);
 
-        modules.add(createModuleButton(loadImageIcon("boton catalogo Servicios y Tarifas.jpg", 90, 90), "Catálogo Servicios\ny Tarifas"));
+        modules.add(createModuleButton(loadImageIcon("boton catalogo Servicios y Tarifas.jpg", 90, 90),
+                "Catálogo Servicios\ny Tarifas"));
         modules.add(createModuleButton(loadImageIcon("boton Generar Servicios.jpg", 90, 90), "Generar Servicio"));
-        modules.add(createModuleButton(loadImageIcon("boton facturacion.jpg", 90, 90), "Facturación"));
         modules.add(createModuleButton(loadImageIcon("boton Control de Insumos.jpg", 90, 90), "Control de Insumos"));
         modules.add(createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes"));
         modules.add(createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90), "Registrar empleado"));
@@ -168,7 +188,8 @@ public class DashboardView extends JFrame implements ActionListener {
     }
 
     private JButton createModuleButton(Icon icon, String text) {
-        String buttonText = text.contains("\n") ? "<html><center>" + text.replace("\n", "<br>") + "</center></html>" : text;
+        String buttonText = text.contains("\n") ? "<html><center>" + text.replace("\n", "<br>") + "</center></html>"
+                : text;
         JButton button = new JButton(buttonText);
         button.setIcon(icon);
         button.setHorizontalAlignment(SwingConstants.CENTER);
@@ -182,9 +203,8 @@ public class DashboardView extends JFrame implements ActionListener {
         button.setContentAreaFilled(true);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-            BorderFactory.createEmptyBorder(18, 18, 18, 18)
-        ));
+                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
 
         button.setPreferredSize(new Dimension(220, 180));
         button.setActionCommand(text);
@@ -195,15 +215,13 @@ public class DashboardView extends JFrame implements ActionListener {
         return button;
     }
 
-   
     private void addHoverEffect(JButton button) {
         Color normal = button.getBackground();
         Color hover = new Color(228, 240, 255);
         Border normalBorder = button.getBorder();
         Border hoverBorder = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(90, 130, 220), 2),
-            BorderFactory.createEmptyBorder(18, 18, 18, 18)
-        );
+                BorderFactory.createLineBorder(new Color(90, 130, 220), 2),
+                BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
         button.addMouseListener(new MouseAdapter() {
             @Override
@@ -233,31 +251,46 @@ public class DashboardView extends JFrame implements ActionListener {
         return footer;
     }
 
-    
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() instanceof JButton) {
             JButton btn = (JButton) e.getSource();
             String command = btn.getActionCommand();
 
-            // Cambiamos la lógica para abrir el Listado primero
-            if (command.equals("Registrar empleado")) { 
+            if (command.equals("Catálogo Servicios\ny Tarifas")) {
+                VistaCatalogoServicios vistaServicios = new VistaCatalogoServicios();
+                new ServicioController(vistaServicios);
+                vistaServicios.setVisible(true);
+            }
+
+            if (command.equals("Registrar empleado")) {
                 ListadoAsesoresView vistaLista = new ListadoAsesoresView(this);
-                // Iniciamos el controlador en modo "Listado"
-                new AsesorController(vistaLista); 
+                new AsesorController(vistaLista);
                 vistaLista.setVisible(true);
+            }
+
+            if (command.equals("Generar Servicio")) {
+                VistaGenerarServicio vistaGenerarServicio = new VistaGenerarServicio();
+                new ControladorGenerarServicio(vistaGenerarServicio);
+                vistaGenerarServicio.setVisible(true);
+            }
+
+            if (command.equals("Reportes")) {
+                VistaReportes vistaReportes = new VistaReportes();
+                new ControladorReportes(vistaReportes);
+                vistaReportes.setVisible(true);
             }
         }
     }
 
-   
     private Icon loadImageIcon(String filename, int width, int height) {
         // Intentar múltiples ubicaciones
         String[] possiblePaths = {
-            "resources/images/" + filename,  // Ruta relativa desde proyecto
-            "." + File.separator + "resources" + File.separator + "images" + File.separator + filename,
-            System.getProperty("user.dir") + File.separator + "resources" + File.separator + "images" + File.separator + filename,
-            "c:\\Users\\zefir\\Downloads\\vista proyecto\\proyectoSGS\\resources\\images\\" + filename
+                "resources/images/" + filename, // Ruta relativa desde proyecto
+                "." + File.separator + "resources" + File.separator + "images" + File.separator + filename,
+                System.getProperty("user.dir") + File.separator + "resources" + File.separator + "images"
+                        + File.separator + filename,
+                "c:\\Users\\zefir\\Downloads\\vista proyecto\\proyectoSGS\\resources\\images\\" + filename
         };
 
         for (String path : possiblePaths) {
@@ -283,7 +316,6 @@ public class DashboardView extends JFrame implements ActionListener {
         return createPlaceholderIcon(width, height);
     }
 
-
     private Icon createPlaceholderIcon(int width, int height) {
         return new Icon() {
             @Override
@@ -306,5 +338,44 @@ public class DashboardView extends JFrame implements ActionListener {
                 return height;
             }
         };
+    }
+
+    private void actualizarIndicadoresReales() {
+        String url = "jdbc:mysql://localhost:3306/sgpeluqueria";
+        String user = "root";
+        String pass = "Carvajal.1539";
+
+        // Consultas optimizadas para el día laboral
+        String sqlServicios = "SELECT COUNT(*) FROM facturas WHERE DATE(fecha) = CURDATE()";
+        String sqlIngresos = "SELECT SUM(total_factura) FROM facturas WHERE DATE(fecha) = CURDATE()";
+        String sqlClientes = "SELECT COUNT(DISTINCT id_persona) FROM facturas WHERE DATE(fecha) = CURDATE()";
+
+        try (Connection con = DriverManager.getConnection(url, user, pass);
+                Statement st = con.createStatement()) {
+
+            // 1. Conteo de Servicios
+            ResultSet rs1 = st.executeQuery(sqlServicios);
+            if (rs1.next()) {
+                lblServiciosHoy.setText(String.valueOf(rs1.getInt(1)));
+            }
+
+            // 2. Suma de Ingresos (Manejo de null si no hay ventas hoy)
+            ResultSet rs2 = st.executeQuery(sqlIngresos);
+            if (rs2.next()) {
+                double ingresos = rs2.getDouble(1); // Si es null, Java devuelve 0.0
+                lblIngresosHoy.setText(String.format("$%,.0f", ingresos));
+            }
+
+            // 3. Conteo de Clientes únicos
+            ResultSet rs3 = st.executeQuery(sqlClientes);
+            if (rs3.next()) {
+                lblClientesHoy.setText(String.valueOf(rs3.getInt(1)));
+            }
+
+            System.out.println("Dashboard actualizado automáticamente: " + new java.util.Date());
+
+        } catch (SQLException e) {
+            System.err.println("Error en auto-refresco: " + e.getMessage());
+        }
     }
 }

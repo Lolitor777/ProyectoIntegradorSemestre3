@@ -16,7 +16,7 @@ public class AsesorController {
     private ListadoAsesoresView vistaLista;
     private RolDAO rolDao;
     private PersonaDAO pDao;
-    private List<Rol> listaRoles; // Para mantener sincronizados los IDs de los roles
+    private List<Rol> listaRoles; 
 
     // --- CONSTRUCTOR PARA EL LISTADO ---
     public AsesorController(ListadoAsesoresView vistaLista) {

@@ -3,8 +3,13 @@ package main.controllers;
 import java.sql.*;
 import java.io.FileOutputStream;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
 import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
+
+import main.models.dao.FacturaDAO;
+import main.models.dao.PersonaDAO;
 import main.views.VistaReportes;
 
 // Librerías de Apache POI
@@ -12,79 +17,105 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class ControladorReportes {
-
     private VistaReportes vista;
+    private PersonaDAO pDao;
+    private FacturaDAO facDao;
+
     private final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
     private final String USER = "root";
     private final String PASS = "Carvajal.1539";
 
     public ControladorReportes(VistaReportes vista) {
         this.vista = vista;
+        this.pDao = new PersonaDAO();
+        this.facDao = new FacturaDAO();
 
-        cargarAsesores();
+        pDao.cargarComboAsesoresReportes(vista);
 
-        // Listeners
         this.vista.btnFiltrar.addActionListener(e -> filtrarDatos());
         this.vista.btnEliminarInventario.addActionListener(e -> vaciarRegistrosMensuales());
         this.vista.btnExportarExcel.addActionListener(e -> exportarAExcel());
     }
 
-    private void cargarAsesores() {
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery("SELECT nombre_persona FROM personas WHERE id_rol = 2")) {
-
-            vista.cbFiltroAsesor.removeAllItems();
-            vista.cbFiltroAsesor.addItem("Todos los asesores");
-            while (rs.next())
-                vista.cbFiltroAsesor.addItem(rs.getString("nombre_persona"));
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
     private void filtrarDatos() {
-        String asesor = (String) vista.cbFiltroAsesor.getSelectedItem();
+
+        Object seleccionado = vista.cbAsesores.getSelectedItem();
+        String asesor = (seleccionado != null) ? seleccionado.toString() : "Todos los asesores";
         Date inicio = vista.jdFechaInicio.getDate();
         Date fin = vista.jdFechaFin.getDate();
 
-        StringBuilder sql = new StringBuilder(
-                "SELECT f.id_factura, c.nombre_persona AS cliente, m.tipo_pago, a.nombre_persona AS asesor, " +
-                        "f.total_factura, f.comision_asesor " +
-                        "FROM facturas f " +
-                        "JOIN personas c ON f.id_persona = c.id_persona " +
-                        "JOIN personas a ON f.id_asesor = a.id_persona " +
-                        "JOIN metodo_pago m ON f.id_metodo_pago = m.id_pago WHERE 1=1 ");
+        vista.modeloTabla.setRowCount(0);
 
-        if (!asesor.equals("Todos los asesores"))
-            sql.append(" AND a.nombre_persona = '").append(asesor).append("'");
-        if (inicio != null && fin != null) {
-            sql.append(" AND f.fecha BETWEEN '").append(new java.sql.Date(inicio.getTime()))
-                    .append("' AND '").append(new java.sql.Date(fin.getTime())).append("'");
+        if (vista.cbAsesores.getSelectedIndex() == 0) {
+            asesor = "Todos los asesores";
         }
 
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery(sql.toString())) {
-
-            vista.modeloTabla.setRowCount(0);
-            double totalComisiones = 0;
-
-            while (rs.next()) {
-                Object[] fila = {
-                        rs.getInt("id_factura"), rs.getString("cliente"), rs.getString("tipo_pago"),
-                        rs.getString("asesor"), rs.getDouble("total_factura"), rs.getDouble("comision_asesor")
-                };
-                totalComisiones += rs.getDouble("comision_asesor");
-                vista.modeloTabla.addRow(fila);
-            }
-            vista.lblTotalComisiones.setText(String.format("$ %.2f", totalComisiones));
-
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(vista, "Error: " + e.getMessage());
+        // Si el usuario dejó la opción por defecto (índice 0), forzamos a que traiga
+        // todos
+        if (vista.cbAsesores.getSelectedIndex() == 0) {
+            asesor = "Todos los asesores";
         }
+
+        java.sql.Date inicioSql = (inicio != null) ? new java.sql.Date(inicio.getTime()) : null;
+        java.sql.Date finSql = (fin != null) ? new java.sql.Date(fin.getTime()) : null;
+
+        Map<String, Object> datos = facDao.filtrarDatos(vista, asesor, inicioSql, finSql);
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> fila = (List<Object[]>) datos.get("registros");
+        double totalComisiones = (double) datos.get("totalComisiones");
+
+        for (Object[] f : fila) {
+            vista.modeloTabla.addRow(f);
+        }
+
+        vista.lblTotalComisiones.setText(String.format("$ %.2f", totalComisiones));
     }
+
+    // private void filtrarDatos() {
+    // String asesor = (String) vista.cbAsesores.getSelectedItem();
+    // Date inicio = vista.jdFechaInicio.getDate();
+    // Date fin = vista.jdFechaFin.getDate();
+
+    // StringBuilder sql = new StringBuilder(
+    // "SELECT f.id_factura, c.nombre_persona AS cliente, m.tipo_pago,
+    // a.nombre_persona AS asesor, " +
+    // "f.total_factura, f.comision_asesor " +
+    // "FROM facturas f " +
+    // "JOIN personas c ON f.id_persona = c.id_persona " +
+    // "JOIN personas a ON f.id_asesor = a.id_persona " +
+    // "JOIN metodo_pago m ON f.id_metodo_pago = m.id_pago WHERE 1=1 ");
+
+    // if (!asesor.equals("Todos los asesores"))
+    // sql.append(" AND a.nombre_persona = '").append(asesor).append("'");
+    // if (inicio != null && fin != null) {
+    // sql.append(" AND f.fecha BETWEEN '").append(new
+    // java.sql.Date(inicio.getTime()))
+    // .append("' AND '").append(new java.sql.Date(fin.getTime())).append("'");
+    // }
+
+    // try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+    // Statement st = con.createStatement();
+    // ResultSet rs = st.executeQuery(sql.toString())) {
+
+    // vista.modeloTabla.setRowCount(0);
+    // double totalComisiones = 0;
+
+    // while (rs.next()) {
+    // Object[] fila = {
+    // rs.getInt("id_factura"), rs.getString("cliente"), rs.getString("tipo_pago"),
+    // rs.getString("asesor"), rs.getDouble("total_factura"),
+    // rs.getDouble("comision_asesor")
+    // };
+    // totalComisiones += rs.getDouble("comision_asesor");
+    // vista.modeloTabla.addRow(fila);
+    // }
+    // vista.lblTotalComisiones.setText(String.format("$ %.2f", totalComisiones));
+
+    // } catch (SQLException e) {
+    // JOptionPane.showMessageDialog(vista, "Error: " + e.getMessage());
+    // }
+    // }
 
     private void exportarAExcel() {
         if (vista.tablaReportes.getRowCount() == 0) {
@@ -107,7 +138,7 @@ public class ControladorReportes {
             estiloEncabezado.setFillForegroundColor(IndexedColors.DARK_BLUE.getIndex());
             estiloEncabezado.setFillPattern(FillPatternType.SOLID_FOREGROUND);
             estiloEncabezado.setBorderBottom(BorderStyle.THIN);
-            
+
             CellStyle estiloNormal = libro.createCellStyle();
             estiloNormal.setAlignment(HorizontalAlignment.CENTER);
             estiloNormal.setBorderBottom(BorderStyle.THIN);

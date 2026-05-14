@@ -17,6 +17,7 @@ public class ServicioController {
     public ServicioController(VistaCatalogoServicios vista) {
         this.vista = vista;
         this.serDAO = new ServicioDAO();
+        
         serDAO.cargarDatosTabla(vista);
 
         this.vista.btnGuardar.addActionListener(e -> {

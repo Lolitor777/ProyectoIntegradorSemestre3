@@ -5,6 +5,7 @@ import javax.swing.border.Border;
 
 import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
+import main.controllers.ControladorInsumos;
 import main.controllers.ControladorReportes;
 import main.controllers.ServicioController;
 
@@ -282,7 +283,8 @@ public class DashboardView extends JFrame implements ActionListener {
             }
         
         if (command.equals("Control de Insumos")) { 
-            VistaInsumos vistaInsumo = new VistaInsumos();;
+            VistaInsumos vistaInsumo = new VistaInsumos();
+            new ControladorInsumos(vistaInsumo);
             vistaInsumo.setVisible(true);
         }
     }

@@ -10,7 +10,7 @@ import java.awt.*;
 
 public class VistaReportes extends JFrame {
     // Componentes de Filtros
-    public JComboBox<String> cbFiltroAsesor;
+    public JComboBox<String> cbAsesores;
     public JDateChooser jdFechaInicio, jdFechaFin;
     public JButton btnFiltrar;
 
@@ -48,9 +48,9 @@ public class VistaReportes extends JFrame {
                 TitledBorder.LEFT, TitledBorder.TOP, new Font("SansSerif", Font.BOLD, 14), colorAzul));
 
         panelFiltros.add(new JLabel("Asesor:"));
-        cbFiltroAsesor = new JComboBox<>();
-        cbFiltroAsesor.setPreferredSize(new Dimension(180, 25));
-        panelFiltros.add(cbFiltroAsesor);
+        cbAsesores = new JComboBox<>();
+        cbAsesores.setPreferredSize(new Dimension(180, 25));
+        panelFiltros.add(cbAsesores);
 
        // CONFIGURACIÓN DE CALENDARIOS
         panelFiltros.add(new JLabel("Desde:"));

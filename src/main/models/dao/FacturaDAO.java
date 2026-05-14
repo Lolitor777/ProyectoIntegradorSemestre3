@@ -1,11 +1,17 @@
 package main.models.dao;
 
+
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.swing.JOptionPane;
 
 import main.config.DatabaseConnection;
 import main.views.VistaGenerarServicio;
+import main.views.VistaReportes;
 
 public class FacturaDAO {
 
@@ -46,6 +52,58 @@ public class FacturaDAO {
         }
 
         return 0;
+    }
+
+    
+    public Map<String, Object> filtrarDatos(VistaReportes vista, String asesor, Date inicio, Date fin) {
+
+        Map<String, Object> datos = new HashMap<>();
+        List<Object[]> listaRegistros = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT f.id_factura, c.nombre_persona AS cliente, m.tipo_pago, a.nombre_persona AS asesor, " +
+                        "f.total_factura, f.comision_asesor " +
+                        "FROM facturas f " +
+                        "JOIN personas c ON f.id_persona = c.id_persona " +
+                        "JOIN personas a ON f.id_asesor = a.id_persona " +
+                        "JOIN metodo_pago m ON f.id_metodo_pago = m.id_pago WHERE 1=1 ");
+
+        if (asesor != null && !asesor.equals("Todos los asesores") && !asesor.trim().isEmpty())
+            sql.append(" AND a.nombre_persona = '").append(asesor).append("'");
+        if (inicio != null && fin != null) {
+            sql.append(" AND f.fecha BETWEEN '").append(new java.sql.Date(inicio.getTime()))
+                    .append("' AND '").append(new java.sql.Date(fin.getTime())).append("'");
+        }
+
+        try (Connection con = DatabaseConnection.getConnection();
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql.toString())) {
+
+            double totalComisiones = 0;
+
+            while (rs.next()) {
+                Object[] fila = {
+                        rs.getInt("id_factura"), 
+                        rs.getString("cliente"), 
+                        rs.getString("tipo_pago"),
+                        rs.getString("asesor"), 
+                        rs.getDouble("total_factura"), 
+                        rs.getDouble("comision_asesor")
+                };
+
+                listaRegistros.add(fila);
+                totalComisiones += rs.getDouble("comision_asesor");
+            }
+
+            datos.put("registros", listaRegistros);
+            datos.put("totalComisiones", totalComisiones);
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error: " + e.getMessage());
+            return null;
+        }
+
+        return datos;
     }
 
 }

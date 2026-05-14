@@ -10,6 +10,7 @@ import java.util.Map;
 
 import javax.swing.JOptionPane;
 
+import main.config.DatabaseConnection;
 import main.models.dao.FacturaDAO;
 import main.models.dao.GenerarServicioDAO;
 import main.models.dao.InsumosDAO;
@@ -43,9 +44,6 @@ public class ControladorGenerarServicio {
     private InsumosDAO insumoDAO;
     private MetodoPagoDAO mpDAO;
     private FacturaDAO facDAO;
-    private static final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
-    private static final String USER = "root";
-    private static final String PASS = "Carvajal.1539";
     private List<InsumoUsado> listaInsumosFactura = new ArrayList<>();
 
     public ControladorGenerarServicio(VistaGenerarServicio vista) {
@@ -57,7 +55,7 @@ public class ControladorGenerarServicio {
         this.mpDAO = new MetodoPagoDAO();
         this.facDAO = new FacturaDAO();
 
-        pDAO.cargarComboAsesores(vista);
+        pDAO.cargarComboAsesoresGenerarServicio(vista);
         serDAO.cargarServicios(vista);
         insumoDAO.cargarInsumos(vista);
         mpDAO.cargarMetodosPago(vista);
@@ -79,7 +77,6 @@ public class ControladorGenerarServicio {
             idServicioActual = -1;
         });
 
-        // Búsqueda automática al perder el foco del teléfono
         this.vista.txtTelefono.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent evt) {
@@ -211,7 +208,7 @@ public class ControladorGenerarServicio {
     }
 
     private void descontarInsumosBD() {
-        try (Connection con = DriverManager.getConnection(URL, USER, PASS);
+        try (Connection con = DatabaseConnection.getConnection();
                 PreparedStatement ps = con.prepareStatement("UPDATE insumos SET stock = stock - ? WHERE nombre = ?")) {
             for (InsumoUsado i : listaInsumosFactura) {
                 ps.setInt(1, i.cantidad);

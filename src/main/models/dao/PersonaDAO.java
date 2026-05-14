@@ -3,6 +3,7 @@ package main.models.dao;
 import main.config.DatabaseConnection;
 import main.models.Persona;
 import main.views.VistaGenerarServicio;
+import main.views.VistaReportes;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -112,7 +113,7 @@ public class PersonaDAO {
         // Aseguramos que la consulta pida el id_rol explícitamente
         String sql = "SELECT p.*, r.nombre_rol FROM personas p " +
                 "INNER JOIN roles r ON p.id_rol = r.id_rol " +
-                "WHERE p.id_rol != 1";
+                "WHERE p.id_rol = 2";
 
         try (Connection cn = DatabaseConnection.getConnection();
                 PreparedStatement ps = cn.prepareStatement(sql);
@@ -141,7 +142,26 @@ public class PersonaDAO {
         return lista;
     }
 
-    public void cargarComboAsesores(VistaGenerarServicio vista) {
+    public void cargarComboAsesoresGenerarServicio(VistaGenerarServicio vista ) {
+        String sql = "SELECT nombre_persona FROM personas WHERE id_rol = 2";
+
+        vista.cbAsesores.removeAllItems();
+        vista.cbAsesores.addItem("Seleccione un asesor...");
+
+        try (Connection con = DatabaseConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                vista.cbAsesores.addItem(rs.getString("nombre_persona"));
+            }
+
+        } catch (SQLException ex) {
+            System.err.println("Error al cargar asesores: " + ex.getMessage());
+        }
+    }
+
+    public void cargarComboAsesoresReportes(VistaReportes vista ) {
         String sql = "SELECT nombre_persona FROM personas WHERE id_rol = 2";
 
         vista.cbAsesores.removeAllItems();

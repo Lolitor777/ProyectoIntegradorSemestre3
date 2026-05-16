@@ -18,11 +18,7 @@ import java.sql.*;
 
 import javax.imageio.ImageIO;
 
-/**
- * Clase principal que representa la ventana del sistema SGS.
- * Esta ventana contiene el encabezado, los indicadores y los módulos.
- * También carga imágenes y verifica la conexión a la base de datos.
- */
+
 public class DashboardView extends JFrame implements ActionListener {
 
     private static final Color COLOR_BACKGROUND = new Color(255, 253, 235);
@@ -41,7 +37,7 @@ public class DashboardView extends JFrame implements ActionListener {
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         initUI();
 
-        Timer timerRefresco = new Timer(300000, new ActionListener() {
+        Timer timerRefresco = new Timer(10000, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 actualizarIndicadoresReales();

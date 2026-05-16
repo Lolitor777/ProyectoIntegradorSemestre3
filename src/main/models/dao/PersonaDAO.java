@@ -15,11 +15,8 @@ import javax.swing.JOptionPane;
 
 public class PersonaDAO {
 
-    public Map<String, String> consultarClientePorTelefono(VistaGenerarServicio vista, int idClienteActual) {
-
-        String telefono = vista.txtTelefono.getText().trim();
-        if (telefono.isEmpty())
-            return null;
+    public Map<String, String> consultarClientePorTelefono(VistaGenerarServicio vista, int idClienteActual,
+            String telefono) {
 
         String sql = "SELECT id_persona, nombre_persona, correo_electronico, direccion FROM personas WHERE telefono = ? AND id_rol = 3";
         Map<String, String> cliente = new HashMap<>();
@@ -30,22 +27,22 @@ public class PersonaDAO {
             ps.setString(1, telefono);
 
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
+                if (!rs.next()) {
+                    return null;
+                } else {
                     cliente.put("id", rs.getString("id_persona"));
                     cliente.put("nombre", rs.getString("nombre_persona"));
                     cliente.put("correo", rs.getString("correo_electronico"));
                     cliente.put("direccion", rs.getString("direccion"));
 
-                    JOptionPane.showMessageDialog(vista, "Cliente encontrado!");
-
-                    return cliente;
+                    JOptionPane.showMessageDialog(vista, "Cliente encontrado!");          
                 }
             }
         } catch (SQLException ex) {
             System.err.println("Error al buscar cliente: ");
         }
 
-        return null;
+        return cliente;
     }
 
     public Persona validarUsuario(String correo, String pass) {
@@ -142,7 +139,7 @@ public class PersonaDAO {
         return lista;
     }
 
-    public void cargarComboAsesoresGenerarServicio(VistaGenerarServicio vista ) {
+    public void cargarComboAsesoresGenerarServicio(VistaGenerarServicio vista) {
         String sql = "SELECT nombre_persona FROM personas WHERE id_rol = 2";
 
         vista.cbAsesores.removeAllItems();
@@ -161,7 +158,7 @@ public class PersonaDAO {
         }
     }
 
-    public void cargarComboAsesoresReportes(VistaReportes vista ) {
+    public void cargarComboAsesoresReportes(VistaReportes vista) {
         String sql = "SELECT nombre_persona FROM personas WHERE id_rol = 2";
 
         vista.cbAsesores.removeAllItems();
@@ -180,19 +177,18 @@ public class PersonaDAO {
         }
     }
 
-    public int obtenerIdAsesor(String asesor){
-        
+    public int obtenerIdAsesor(String asesor) {
+
         try (Connection con = DatabaseConnection.getConnection()) {
             PreparedStatement ps = con.prepareStatement("SELECT id_persona FROM personas WHERE nombre_persona = ?");
 
             ps.setString(1, asesor);
-                ResultSet rs = ps.executeQuery();
+            ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                    int id_asesor = rs.getInt("id_persona");
-                    return id_asesor;
-                }
-
+                int id_asesor = rs.getInt("id_persona");
+                return id_asesor;
+            }
 
         } catch (Exception e) {
             System.out.println(e);

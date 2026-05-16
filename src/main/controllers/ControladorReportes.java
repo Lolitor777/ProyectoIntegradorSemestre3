@@ -31,6 +31,7 @@ public class ControladorReportes {
         this.facDao = new FacturaDAO();
 
         pDao.cargarComboAsesoresReportes(vista);
+        filtrarDatos();
 
         this.vista.btnFiltrar.addActionListener(e -> filtrarDatos());
         this.vista.btnEliminarInventario.addActionListener(e -> vaciarRegistrosMensuales());
@@ -72,50 +73,7 @@ public class ControladorReportes {
         vista.lblTotalComisiones.setText(String.format("$ %.2f", totalComisiones));
     }
 
-    // private void filtrarDatos() {
-    // String asesor = (String) vista.cbAsesores.getSelectedItem();
-    // Date inicio = vista.jdFechaInicio.getDate();
-    // Date fin = vista.jdFechaFin.getDate();
-
-    // StringBuilder sql = new StringBuilder(
-    // "SELECT f.id_factura, c.nombre_persona AS cliente, m.tipo_pago,
-    // a.nombre_persona AS asesor, " +
-    // "f.total_factura, f.comision_asesor " +
-    // "FROM facturas f " +
-    // "JOIN personas c ON f.id_persona = c.id_persona " +
-    // "JOIN personas a ON f.id_asesor = a.id_persona " +
-    // "JOIN metodo_pago m ON f.id_metodo_pago = m.id_pago WHERE 1=1 ");
-
-    // if (!asesor.equals("Todos los asesores"))
-    // sql.append(" AND a.nombre_persona = '").append(asesor).append("'");
-    // if (inicio != null && fin != null) {
-    // sql.append(" AND f.fecha BETWEEN '").append(new
-    // java.sql.Date(inicio.getTime()))
-    // .append("' AND '").append(new java.sql.Date(fin.getTime())).append("'");
-    // }
-
-    // try (Connection con = DriverManager.getConnection(URL, USER, PASS);
-    // Statement st = con.createStatement();
-    // ResultSet rs = st.executeQuery(sql.toString())) {
-
-    // vista.modeloTabla.setRowCount(0);
-    // double totalComisiones = 0;
-
-    // while (rs.next()) {
-    // Object[] fila = {
-    // rs.getInt("id_factura"), rs.getString("cliente"), rs.getString("tipo_pago"),
-    // rs.getString("asesor"), rs.getDouble("total_factura"),
-    // rs.getDouble("comision_asesor")
-    // };
-    // totalComisiones += rs.getDouble("comision_asesor");
-    // vista.modeloTabla.addRow(fila);
-    // }
-    // vista.lblTotalComisiones.setText(String.format("$ %.2f", totalComisiones));
-
-    // } catch (SQLException e) {
-    // JOptionPane.showMessageDialog(vista, "Error: " + e.getMessage());
-    // }
-    // }
+    
 
     private void exportarAExcel() {
         if (vista.tablaReportes.getRowCount() == 0) {

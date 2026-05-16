@@ -16,20 +16,12 @@ public class GenerarServicioDAO {
 
     private PersonaDAO pDAO;
 
-    public GenerarServicioDAO(){
+    public GenerarServicioDAO() {
         this.pDAO = new PersonaDAO();
     }
 
-    public int verificarOInsertarCliente(VistaGenerarServicio vista) {
-        String nombre = vista.txtNombreCliente.getText().trim();
-        String tel = vista.txtTelefono.getText().trim();
-        String correo = vista.txtCorreo.getText().trim();
-        String dir = vista.txtDireccion.getText().trim();
-
-        if (nombre.isEmpty() || tel.isEmpty()) {
-            JOptionPane.showMessageDialog(vista, "Nombre y Teléfono son obligatorios.");
-            return 0;
-        }
+    public int verificarOInsertarCliente(VistaGenerarServicio vista, int idClienteActual, String nombre, String tel,
+            String correo, String dir) {
 
         String sqlCheck = "SELECT id_persona FROM personas WHERE telefono = ?";
         String sqlInsert = "INSERT INTO personas (nombre_persona, telefono, correo_electronico, direccion, id_rol) VALUES (?, ?, ?, ?, 3)";
@@ -38,32 +30,36 @@ public class GenerarServicioDAO {
             PreparedStatement psCheck = con.prepareStatement(sqlCheck);
             psCheck.setString(1, tel);
             ResultSet rs = psCheck.executeQuery();
-            int idClienteActual = 0;
 
             if (rs.next()) {
-
                 idClienteActual = rs.getInt("id_persona");
                 JOptionPane.showMessageDialog(vista, "El cliente ya está registrado. Puede proceder con el servicio.");
-
                 return idClienteActual;
+
             } else {
-                PreparedStatement psIns = con.prepareStatement(sqlInsert);
+                PreparedStatement psIns = con.prepareStatement(sqlInsert, PreparedStatement.RETURN_GENERATED_KEYS);
                 psIns.setString(1, nombre);
                 psIns.setString(2, tel);
                 psIns.setString(3, correo);
                 psIns.setString(4, dir);
                 psIns.executeUpdate();
+
+                ResultSet rsKeys = psIns.getGeneratedKeys();
+                if (rsKeys.next()) {
+                    idClienteActual = rsKeys.getInt(1);
+                }
+
                 JOptionPane.showMessageDialog(vista, "Cliente registrado exitosamente.");
 
-                return idClienteActual;
             }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(vista, "Error en la base de datos: " + ex.getMessage());
         }
-        return 0;
+        return idClienteActual;
     }
+    
 
-    public Map<String, Number> consultarDatosServicio (VistaGenerarServicio vista, String servicio, String asesor) {
+    public Map<String, Number> consultarDatosServicio(VistaGenerarServicio vista, String servicio, String asesor) {
 
         String sql = "SELECT id_servicio, precio, comision_servicio FROM servicios WHERE nombre = ?";
 
@@ -98,14 +94,13 @@ public class GenerarServicioDAO {
         return null;
     }
 
-
     public Map<String, Number> consultarCostoInsumo(VistaGenerarServicio vista, String insumo, String cantStr) {
 
         String sql = "SELECT costo FROM insumos WHERE nombre = ?";
         Map<String, Number> detalleInsumo = new HashMap<>();
 
         try (Connection con = DatabaseConnection.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, insumo);
             ResultSet rs = ps.executeQuery();
@@ -113,7 +108,7 @@ public class GenerarServicioDAO {
             if (rs.next()) {
                 int cantidad = Integer.parseInt(cantStr);
                 double costo = rs.getDouble("costo") * cantidad;
-                
+
                 detalleInsumo.put("cantidad", cantidad);
                 detalleInsumo.put("costo", costo);
 
@@ -123,6 +118,6 @@ public class GenerarServicioDAO {
             JOptionPane.showMessageDialog(vista, "Error en insumo: " + ex.getMessage());
         }
 
-    return null;
+        return null;
     }
 }

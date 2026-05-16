@@ -59,6 +59,7 @@ public class ControladorGenerarServicio {
         serDAO.cargarServicios(vista);
         insumoDAO.cargarInsumos(vista);
         mpDAO.cargarMetodosPago(vista);
+        actualizarEstadoBotonFactura();
 
         // Listeners de botones
         this.vista.btnAñadirServicio.addActionListener(e -> añadirServicioAlRecuadro());
@@ -66,16 +67,7 @@ public class ControladorGenerarServicio {
         this.vista.btnFinalizarServicio.addActionListener(e -> guardarFacturaBD());
         this.vista.btnRegistrarCliente.addActionListener(e -> verificarOInsertarCliente());
 
-        this.vista.btnLimpiar.addActionListener(e -> {
-            vista.txtAreaDetalle.setText("RESUMEN DE SERVICIOS ADICIONADOS:\n" + "=".repeat(50) + "\n");
-            contadorServicios = 0;
-            totalFactura = 0;
-            totalComisionesAsesor = 0;
-            listaInsumosFactura.clear();
-            idClienteActual = -1;
-            idAsesorActual = -1;
-            idServicioActual = -1;
-        });
+        this.vista.btnLimpiar.addActionListener(e -> limpiarCampos());
 
         this.vista.txtTelefono.addFocusListener(new FocusAdapter() {
             @Override
@@ -85,17 +77,55 @@ public class ControladorGenerarServicio {
         });
     }
 
-    private void buscarClientePorTelefono() {
-        Map<String, String> cliente = pDAO.consultarClientePorTelefono(vista, idClienteActual);
+    private void actualizarEstadoBotonFactura() {
+        boolean clienteValido = (idClienteActual != -1);
+        vista.btnFinalizarServicio.setEnabled(clienteValido);
+    }
 
-        vista.txtNombreCliente.setText(cliente.get("nombre"));
-        vista.txtCorreo.setText(cliente.get("correo"));
-        vista.txtDireccion.setText(cliente.get("direccion"));
-        this.idClienteActual = Integer.parseInt(cliente.get("id"));
+    private void limpiarCampos() {
+        vista.txtAreaDetalle.setText("");
+        contadorServicios = 0;
+        totalFactura = 0;
+        totalComisionesAsesor = 0;
+        listaInsumosFactura.clear();
+        vista.txtNombreCliente.setText("");
+        vista.txtTelefono.setText("");
+        vista.txtCorreo.setText("");
+        vista.txtDireccion.setText("");
+    }
+
+    private void buscarClientePorTelefono() {
+
+        String telefono = vista.txtTelefono.getText().trim();
+        Map<String, String> cliente = pDAO.consultarClientePorTelefono(vista, idClienteActual, telefono);
+
+        if (cliente != null) {
+            vista.txtNombreCliente.setText(cliente.get("nombre"));
+            vista.txtCorreo.setText(cliente.get("correo"));
+            vista.txtDireccion.setText(cliente.get("direccion"));
+        }
+        else return;
+
+        if (idClienteActual == -1) {
+            idClienteActual = Integer.parseInt(cliente.get("id"));
+            actualizarEstadoBotonFactura();
+        }
     }
 
     private void verificarOInsertarCliente() {
-        idClienteActual = gsDAO.verificarOInsertarCliente(vista);
+
+        String nombre = vista.txtNombreCliente.getText().trim();
+        String tel = vista.txtTelefono.getText().trim();
+        String correo = vista.txtCorreo.getText().trim();
+        String dir = vista.txtDireccion.getText().trim();
+
+        if (nombre.isEmpty() || tel.isEmpty()) {
+            JOptionPane.showMessageDialog(vista, "Nombre y Teléfono son obligatorios.");
+            return;
+        }
+
+        idClienteActual = gsDAO.verificarOInsertarCliente(vista, idClienteActual, nombre, tel, correo, dir);
+        actualizarEstadoBotonFactura();
     }
 
     private void añadirServicioAlRecuadro() {
@@ -174,36 +204,46 @@ public class ControladorGenerarServicio {
             vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + "=".repeat(40));
 
             exportarFacturaPDF(folio);
-            vista.btnFinalizarServicio.setEnabled(false);
+            idClienteActual = -1;
+            actualizarEstadoBotonFactura();
         }
     }
 
     private void exportarFacturaPDF(int idFactura) {
         String contenido = vista.txtAreaDetalle.getText();
-        // Ruta dinámica al escritorio del usuario
-        String rutaCarpeta = System.getProperty("user.home") + "/Desktop/Facturas_Peluqueria/";
+        // Intenta obtener la ruta de forma más segura
+        String home = System.getProperty("user.home");
+        File desktop = new File(home, "Desktop");
+
+        // Si no existe el escritorio estándar, intentamos con el de OneDrive
+        if (!desktop.exists()) {
+            desktop = new File(home, "OneDrive/Desktop");
+        }
+
+        String rutaCarpeta = desktop.getAbsolutePath() + "/Facturas_Sistema/";
 
         try {
             File folder = new File(rutaCarpeta);
-            if (!folder.exists())
-                folder.mkdirs();
+            if (!folder.exists() && !folder.mkdirs()) {
+                throw new Exception("No se pudo crear la carpeta en: " + rutaCarpeta);
+            }
 
             String archivo = rutaCarpeta + idFactura + ".pdf";
 
-            // NOTA: Requiere librería iText. Si no la tienes, usa FileWriter para .txt
             com.itextpdf.text.Document documento = new com.itextpdf.text.Document();
             com.itextpdf.text.pdf.PdfWriter.getInstance(documento, new java.io.FileOutputStream(archivo));
             documento.open();
             documento.add(new com.itextpdf.text.Paragraph(contenido));
             documento.close();
 
+            // Confirmación visual
+            javax.swing.JOptionPane.showMessageDialog(null, "Factura guardada en: " + archivo);
+
         } catch (Exception e) {
-            System.err.println("Error al crear PDF: " + e.getMessage());
-            try (java.io.FileWriter fw = new java.io.FileWriter(rutaCarpeta + idFactura + ".txt")) {
-                fw.write(contenido);
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
+            // Esto te dirá exactamente por qué falla en el equipo de tu amigo
+            javax.swing.JOptionPane.showMessageDialog(null, "Error crítico: " + e.getMessage(), "Error de Exportación",
+                    javax.swing.JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
     }
 

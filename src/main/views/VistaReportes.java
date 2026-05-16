@@ -71,7 +71,7 @@ public class VistaReportes extends JFrame {
         panelFiltros.add(btnFiltrar);
 
         // --- PANEL CENTRAL: TABLA ---
-        String[] columnas = { "ID Factura", "Cliente", "Método Pago", "Asesor", "Valor Servicio", "Comisión Asesor" };
+        String[] columnas = { "ID Factura", "Fecha", "Cliente", "Método Pago", "Asesor", "Valor Servicio", "Comisión Asesor" };
         modeloTabla = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {

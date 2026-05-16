@@ -61,7 +61,7 @@ public class FacturaDAO {
         List<Object[]> listaRegistros = new ArrayList<>();
 
         StringBuilder sql = new StringBuilder(
-                "SELECT f.id_factura, c.nombre_persona AS cliente, m.tipo_pago, a.nombre_persona AS asesor, " +
+                "SELECT f.id_factura, f.fecha, c.nombre_persona AS cliente, m.tipo_pago, a.nombre_persona AS asesor, " +
                         "f.total_factura, f.comision_asesor " +
                         "FROM facturas f " +
                         "JOIN personas c ON f.id_persona = c.id_persona " +
@@ -84,6 +84,7 @@ public class FacturaDAO {
             while (rs.next()) {
                 Object[] fila = {
                         rs.getInt("id_factura"), 
+                        rs.getDate("fecha"),
                         rs.getString("cliente"), 
                         rs.getString("tipo_pago"),
                         rs.getString("asesor"), 

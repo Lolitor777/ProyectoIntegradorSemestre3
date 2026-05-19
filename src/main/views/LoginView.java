@@ -11,6 +11,7 @@ public class LoginView extends JFrame {
     private JTextField txtUser;
     private JPasswordField txtPass;
     private JButton btnLogin;
+    private JButton btnRegister;
 
     private final Color COLOR_GRANATE = new Color(206, 38, 38);
     private final Color COLOR_CREMA = new Color(251, 249, 241);
@@ -73,7 +74,7 @@ public class LoginView extends JFrame {
 
 
         
-        JLabel lblUser = new JLabel("Usuario:");
+        JLabel lblUser = new JLabel("Correo:");
         lblUser.setBounds(40, 130, 100, 20);
         loginCard.add(lblUser);
 
@@ -99,6 +100,15 @@ public class LoginView extends JFrame {
         btnLogin.setFont(new Font("SansSerif", Font.BOLD, 14));
         loginCard.add(btnLogin);
 
+        btnRegister = new JButton("REGISTRAR");
+        btnRegister.setBounds(40, 380, 270, 45);
+        btnRegister.setBackground(Color.decode("#7DAACB"));
+        btnRegister.setForeground(Color.WHITE);
+        btnRegister.setFocusPainted(false);
+        btnRegister.setBorderPainted(false);
+        btnRegister.setFont(new Font("SansSerif", Font.BOLD, 14));
+        loginCard.add(btnRegister);
+
         mainPanel.add(loginCard);
 
     }
@@ -113,5 +123,9 @@ public class LoginView extends JFrame {
 
     public JButton getBtnLogin() { 
         return btnLogin; 
+    }
+
+    public JButton getBtnRegister() { 
+        return btnRegister; 
     }
 }

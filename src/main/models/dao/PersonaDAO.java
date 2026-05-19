@@ -35,7 +35,7 @@ public class PersonaDAO {
                     cliente.put("correo", rs.getString("correo_electronico"));
                     cliente.put("direccion", rs.getString("direccion"));
 
-                    JOptionPane.showMessageDialog(vista, "Cliente encontrado!");          
+                    JOptionPane.showMessageDialog(vista, "Cliente encontrado!");
                 }
             }
         } catch (SQLException ex) {
@@ -43,6 +43,33 @@ public class PersonaDAO {
         }
 
         return cliente;
+    }
+
+    public boolean registrarAdministrador(String nombre, String telefono, String correo, String contrasenia,
+            String direccion) {
+        String sql = "INSERT INTO personas (nombre_persona, telefono, correo_electronico, direccion, id_rol, password) VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection cn = DatabaseConnection.getConnection();
+                PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+            ps.setString(2, telefono);
+            ps.setString(3, correo);
+            ps.setString(4, direccion);
+            ps.setInt(5, 1);
+            ps.setString(6, contrasenia);
+
+            int filasAfectadas = ps.executeUpdate();
+
+            if (filasAfectadas > 0) {
+                System.out.println("Registro completado con éxito.");    
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Error al registrar administrador: " + e.getMessage());
+            return false;
+        }
+        return true;
     }
 
     public Persona validarUsuario(String correo, String pass) {

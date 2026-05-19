@@ -3,6 +3,7 @@ package main.views;
 import javax.swing.*;
 import javax.swing.border.Border;
 
+import main.config.DatabaseConnection;
 import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
 import main.controllers.ControladorInsumos;
@@ -345,16 +346,12 @@ public class DashboardView extends JFrame implements ActionListener {
     }
 
     private void actualizarIndicadoresReales() {
-        String url = "jdbc:mysql://localhost:3306/sgpeluqueria";
-        String user = "root";
-        String pass = "Carvajal.1539";
-
-        // Consultas optimizadas para el día laboral
+        
         String sqlServicios = "SELECT COUNT(*) FROM facturas WHERE DATE(fecha) = CURDATE()";
         String sqlIngresos = "SELECT SUM(total_factura) FROM facturas WHERE DATE(fecha) = CURDATE()";
         String sqlClientes = "SELECT COUNT(DISTINCT id_persona) FROM facturas WHERE DATE(fecha) = CURDATE()";
 
-        try (Connection con = DriverManager.getConnection(url, user, pass);
+        try (Connection con = DatabaseConnection.getConnection();
                 Statement st = con.createStatement()) {
 
             // 1. Conteo de Servicios

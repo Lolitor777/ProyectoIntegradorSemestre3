@@ -134,11 +134,20 @@ public class DashboardView extends JFrame implements ActionListener {
     }
 
     private JPanel createIndicatorCard(String label, JLabel valueLabel, String imageName, Color accent) {
-        JPanel card = new JPanel(new BorderLayout(10, 10));
+        JPanel card = new JPanel(new BorderLayout(10, 10)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.setColor(getBackground());
+                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 28, 28);
+                g2d.dispose();
+                super.paintComponent(g);
+            }
+        };
         card.setBackground(COLOR_CARD);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
+        card.setOpaque(false);
+        card.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
 
         JLabel icon = new JLabel(loadImageIcon(imageName, 48, 48));
 
@@ -169,20 +178,43 @@ public class DashboardView extends JFrame implements ActionListener {
         sectionTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
         sectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
-        JPanel modules = new JPanel(new GridLayout(2, 3, 20, 20));
+        GridBagLayout modulesLayout = new GridBagLayout();
+        modulesLayout.columnWeights = new double[] { 1, 1, 1, 1, 1, 1 };
+        JPanel modules = new JPanel(modulesLayout);
         modules.setOpaque(false);
 
-        modules.add(createModuleButton(loadImageIcon("boton catalogo Servicios y Tarifas.jpg", 90, 90),
-                "Catálogo Servicios\ny Tarifas"));
-        modules.add(createModuleButton(loadImageIcon("boton Generar Servicios.jpg", 90, 90), "Generar Servicio"));
-        modules.add(createModuleButton(loadImageIcon("boton Control de Insumos.jpg", 90, 90), "Control de Insumos"));
-        modules.add(createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes"));
-        modules.add(createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90), "Registrar empleado"));
+        JButton catalogoButton = createModuleButton(loadImageIcon("boton catalogo Servicios y Tarifas.jpg", 90, 90),
+                "Catálogo Servicios\ny Tarifas");
+        JButton serviciosButton = createModuleButton(loadImageIcon("boton Generar Servicios.jpg", 90, 90),
+                "Generar Servicio");
+        JButton insumosButton = createModuleButton(loadImageIcon("boton Control de Insumos.jpg", 90, 90),
+                "Control de Insumos");
+        JButton reportesButton = createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes");
+        JButton empleadoButton = createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90),
+                "Registrar empleado");
+
+        addModuleToGrid(modules, catalogoButton, 0, 0);
+        addModuleToGrid(modules, serviciosButton, 2, 0);
+        addModuleToGrid(modules, insumosButton, 4, 0);
+        addModuleToGrid(modules, reportesButton, 1, 1);
+        addModuleToGrid(modules, empleadoButton, 3, 1);
 
         modulesWrapper.add(sectionTitle, BorderLayout.NORTH);
         modulesWrapper.add(modules, BorderLayout.CENTER);
 
         return modulesWrapper;
+    }
+
+    private void addModuleToGrid(JPanel panel, JButton button, int column, int row) {
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = column;
+        constraints.gridy = row;
+        constraints.gridwidth = 2;
+        constraints.weightx = 1;
+        constraints.weighty = 1;
+        constraints.fill = GridBagConstraints.BOTH;
+        constraints.insets = new Insets(10, 10, 10, 10);
+        panel.add(button, constraints);
     }
 
     private JButton createModuleButton(Icon icon, String text) {

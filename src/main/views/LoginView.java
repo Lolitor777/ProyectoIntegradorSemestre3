@@ -119,6 +119,7 @@ public class LoginView extends JFrame {
         btnLogin.setBorderPainted(false);
         btnLogin.setFont(new Font("SansSerif", Font.BOLD, 14));
         loginCard.add(btnLogin);
+        getRootPane().setDefaultButton(btnLogin);
 
         btnRegister = new JButton("REGISTRAR");
         btnRegister.setBounds(40, 380, 270, 45);

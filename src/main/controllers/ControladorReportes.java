@@ -23,7 +23,7 @@ public class ControladorReportes {
 
     private final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
     private final String USER = "root";
-    private final String PASS = "Carvajal.1539";
+    private final String PASS = "123456789";
 
     public ControladorReportes(VistaReportes vista) {
         this.vista = vista;
@@ -182,16 +182,24 @@ public class ControladorReportes {
     private void vaciarRegistrosMensuales() {
         int conf = JOptionPane.showConfirmDialog(vista, "¿Borrar TODAS las facturas? Respalde en Excel primero.",
                 "CUIDADO", JOptionPane.YES_NO_OPTION);
+
         if (conf == JOptionPane.YES_OPTION) {
             try (Connection con = DriverManager.getConnection(URL, USER, PASS);
                     Statement st = con.createStatement()) {
+
                 st.execute("SET FOREIGN_KEY_CHECKS = 0");
-                st.executeUpdate("TRUNCATE TABLE facturas");
+
+                st.executeUpdate("DELETE FROM facturas");
+
                 st.execute("SET FOREIGN_KEY_CHECKS = 1");
+
                 filtrarDatos(); // Refresca la tabla (quedará vacía)
-                JOptionPane.showMessageDialog(vista, "Registros borrados.");
+                JOptionPane.showMessageDialog(vista, "Registros borrados. Se mantiene el consecutivo.");
+
             } catch (SQLException e) {
                 e.printStackTrace();
+                JOptionPane.showMessageDialog(vista, "Error al borrar los datos: " + e.getMessage(), "Error",
+                        JOptionPane.ERROR_MESSAGE);
             }
         }
     }

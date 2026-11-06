@@ -1,6 +1,7 @@
 package main.views;
 
 import javax.swing.*;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 
 import main.controllers.AsesorController;
@@ -14,6 +15,7 @@ import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.sql.*;
 
 import javax.imageio.ImageIO;
@@ -69,7 +71,7 @@ public class DashboardView extends JFrame implements ActionListener {
         headerLeft.setLayout(new BoxLayout(headerLeft, BoxLayout.Y_AXIS));
         headerLeft.setOpaque(false);
 
-        JButton adminButton = new JButton("Administrador");
+        JButton adminButton = createRoundedButton("Administrador");
         adminButton.setIcon(loadImageIcon("boton administrador.jpg", 35, 35));
         adminButton.setHorizontalTextPosition(SwingConstants.CENTER);
         adminButton.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -77,14 +79,12 @@ public class DashboardView extends JFrame implements ActionListener {
         adminButton.setFont(new Font("SansSerif", Font.BOLD, 14));
         adminButton.setBackground(COLOR_CARD);
         adminButton.setForeground(COLOR_TEXT.darker());
-        adminButton.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+        adminButton.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 10));
         adminButton.setFocusPainted(false);
         adminButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         adminButton.setMaximumSize(new Dimension(120, 80));
         adminButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        addHoverEffect(adminButton);
+        addHoverEffect(adminButton, 10);
 
         headerLeft.add(adminButton);
         headerLeft.add(Box.createVerticalStrut(10));
@@ -187,7 +187,7 @@ public class DashboardView extends JFrame implements ActionListener {
     private JButton createModuleButton(Icon icon, String text) {
         String buttonText = text.contains("\n") ? "<html><center>" + text.replace("\n", "<br>") + "</center></html>"
                 : text;
-        JButton button = new JButton(buttonText);
+        JButton button = createRoundedButton(buttonText);
         button.setIcon(icon);
         button.setHorizontalAlignment(SwingConstants.CENTER);
         button.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -196,29 +196,39 @@ public class DashboardView extends JFrame implements ActionListener {
         button.setBackground(COLOR_CARD);
         button.setForeground(COLOR_TEXT.darker());
         button.setFocusPainted(false);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
-                BorderFactory.createEmptyBorder(18, 18, 18, 18)));
+        button.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
 
         button.setPreferredSize(new Dimension(220, 180));
         button.setActionCommand(text);
         button.addActionListener(this);
         button.setIconTextGap(12);
-        addHoverEffect(button);
+        addHoverEffect(button, 18);
 
         return button;
     }
 
-    private void addHoverEffect(JButton button) {
+    private JButton createRoundedButton(String text) {
+        return new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.setColor(getBackground());
+                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 28, 28);
+                g2d.dispose();
+                super.paintComponent(g);
+            }
+        };
+    }
+
+    private void addHoverEffect(JButton button, int padding) {
         Color normal = button.getBackground();
         Color hover = new Color(228, 240, 255);
         Border normalBorder = button.getBorder();
-        Border hoverBorder = BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(90, 130, 220), 2),
-                BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        Border hoverBorder = createRoundedBorder(new Color(90, 130, 220), 2, padding);
 
         button.addMouseListener(new MouseAdapter() {
             @Override
@@ -233,6 +243,27 @@ public class DashboardView extends JFrame implements ActionListener {
                 button.setBorder(normalBorder);
             }
         });
+    }
+
+    private Border createRoundedBorder(Color color, int thickness, int padding) {
+        return new AbstractBorder() {
+            @Override
+            public void paintBorder(Component component, Graphics g, int x, int y, int width, int height) {
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.setColor(color);
+                g2d.setStroke(new BasicStroke(thickness));
+                int inset = thickness / 2;
+                g2d.drawRoundRect(x + inset, y + inset, width - thickness, height - thickness, 28, 28);
+                g2d.dispose();
+            }
+
+            @Override
+            public Insets getBorderInsets(Component component) {
+                int inset = padding + thickness;
+                return new Insets(inset, inset, inset, inset);
+            }
+        };
     }
 
     private JPanel createFooterPanel() {
@@ -288,35 +319,55 @@ public class DashboardView extends JFrame implements ActionListener {
     
 
     private Icon loadImageIcon(String filename, int width, int height) {
-        // Intentar múltiples ubicaciones
-        String[] possiblePaths = {
-                "resources/images/" + filename, // Ruta relativa desde proyecto
-                "." + File.separator + "resources" + File.separator + "images" + File.separator + filename,
-                System.getProperty("user.dir") + File.separator + "resources" + File.separator + "images"
-                        + File.separator + filename,
-                "c:\\Users\\zefir\\Downloads\\vista proyecto\\proyectoSGS\\resources\\images\\" + filename
-        };
+        // 1) Intentar cargar desde classpath (/images/...)
+        try {
+            URL res = getClass().getResource("/images/" + filename);
+            if (res == null) {
+                res = Thread.currentThread().getContextClassLoader().getResource("images/" + filename);
+            }
+            if (res != null) {
+                ImageIcon icon = new ImageIcon(res);
+                Image img = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                return new ImageIcon(img);
+            }
+        } catch (Exception e) {
+            // ignore and try filesystem
+        }
 
-        for (String path : possiblePaths) {
-            File imageFile = new File(path);
-            if (imageFile.exists()) {
-                try {
-                    BufferedImage image = ImageIO.read(imageFile);
-                    if (image != null) {
-                        System.out.println("Imagen cargada: " + imageFile.getAbsolutePath());
-                        Image scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
-                        return new ImageIcon(scaledImage);
-                    }
-                } catch (IOException e) {
-                    System.err.println("Error al leer imagen: " + path + " - " + e.getMessage());
+        // 2) Buscar en el sistema de archivos subiendo directorios desde user.dir
+        String relPath = "resources" + File.separator + "images" + File.separator + filename;
+        File cwd = new File(System.getProperty("user.dir"));
+        File found = null;
+        File current = cwd;
+        for (int i = 0; i < 6 && current != null; i++) {
+            File candidate = new File(current, relPath);
+            if (candidate.exists()) {
+                found = candidate;
+                break;
+            }
+            current = current.getParentFile();
+        }
+
+        // fallback: check common project folder
+        if (found == null) {
+            File alt = new File(cwd, "ProyectoIntegradorSemestre3" + File.separator + relPath);
+            if (alt.exists()) found = alt;
+        }
+
+        if (found != null) {
+            try {
+                BufferedImage image = ImageIO.read(found);
+                if (image != null) {
+                    Image scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+                    System.out.println("Imagen cargada: " + found.getAbsolutePath());
+                    return new ImageIcon(scaledImage);
                 }
-            } else {
-                // Esta ruta no existe, se intenta la siguiente ruta disponible
-                System.err.println("Archivo no encontrado: " + imageFile.getAbsolutePath());
+            } catch (IOException e) {
+                System.err.println("Error al leer imagen: " + found.getAbsolutePath() + " - " + e.getMessage());
             }
         }
 
-        System.err.println("No se encontró la imagen: " + filename + " en ninguna ubicación.");
+        System.err.println("No se encontró la imagen: " + filename + " en classpath ni en filesystem.");
         return createPlaceholderIcon(width, height);
     }
 
@@ -347,7 +398,7 @@ public class DashboardView extends JFrame implements ActionListener {
     private void actualizarIndicadoresReales() {
         String url = "jdbc:mysql://localhost:3306/sgpeluqueria";
         String user = "root";
-        String pass = "Carvajal.1539";
+        String pass = "123456789";
 
         // Consultas optimizadas para el día laboral
         String sqlServicios = "SELECT COUNT(*) FROM facturas WHERE DATE(fecha) = CURDATE()";

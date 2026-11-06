@@ -198,15 +198,22 @@ public class ControladorGenerarServicio {
         if (folio != 0) {
             descontarInsumosBD();
 
-            vista.txtAreaDetalle.append("\n" + "=".repeat(40));
+            vista.txtAreaDetalle.append("\n" + repeatChar('=', 40));
             vista.txtAreaDetalle.append(String.format("\nTOTAL BRUTO: %.2f\nCOMISION TOTAL: %.2f\nTOTAL NETO: %.2f",
                     bruto, totalComisionesAsesor, neto));
-            vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + "=".repeat(40));
+            vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + repeatChar('=', 40));
 
             exportarFacturaPDF(folio);
             idClienteActual = -1;
             actualizarEstadoBotonFactura();
         }
+    }
+
+    private String repeatChar(char ch, int count) {
+        if (count <= 0) return "";
+        char[] arr = new char[count];
+        for (int i = 0; i < count; i++) arr[i] = ch;
+        return new String(arr);
     }
 
     private void exportarFacturaPDF(int idFactura) {

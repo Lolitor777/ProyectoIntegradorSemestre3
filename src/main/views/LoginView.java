@@ -49,10 +49,30 @@ public class LoginView extends JFrame {
         JLabel lblLogo = new JLabel();
         try {
             URL imageUrl = getClass().getResource("/images/logo_cob.png");
+
             if (imageUrl == null) {
-                File imageFile = new File(System.getProperty("user.dir") + File.separator + "resources" + File.separator + "images" + File.separator + "logo_cob.png");
-                if (imageFile.exists()) {
-                    imageUrl = imageFile.toURI().toURL();
+                String relPath = "resources" + File.separator + "images" + File.separator + "logo_cob.png";
+                File cwd = new File(System.getProperty("user.dir"));
+                File found = null;
+                File current = cwd;
+                // search upwards a few levels for resources/images/logo_cob.png
+                for (int i = 0; i < 6 && current != null; i++) {
+                    File candidate = new File(current, relPath);
+                    if (candidate.exists()) {
+                        found = candidate;
+                        break;
+                    }
+                    current = current.getParentFile();
+                }
+
+                // fallback: check common project subfolder
+                if (found == null) {
+                    File alt = new File(cwd, "ProyectoIntegradorSemestre3" + File.separator + relPath);
+                    if (alt.exists()) found = alt;
+                }
+
+                if (found != null) {
+                    imageUrl = found.toURI().toURL();
                 }
             }
 

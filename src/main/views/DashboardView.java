@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 
+import main.config.DatabaseConnection;
 import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
 import main.controllers.ControladorInsumos;
@@ -405,7 +406,7 @@ public class DashboardView extends JFrame implements ActionListener {
         String sqlIngresos = "SELECT SUM(total_factura) FROM facturas WHERE DATE(fecha) = CURDATE()";
         String sqlClientes = "SELECT COUNT(DISTINCT id_persona) FROM facturas WHERE DATE(fecha) = CURDATE()";
 
-        try (Connection con = DriverManager.getConnection(url, user, pass);
+        try (Connection con = DatabaseConnection.getConnection();
                 Statement st = con.createStatement()) {
 
             // 1. Conteo de Servicios

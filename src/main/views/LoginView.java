@@ -98,7 +98,19 @@ public class LoginView extends JFrame {
         lblUser.setBounds(40, 130, 100, 20);
         loginCard.add(lblUser);
 
-        txtUser = new JTextField();
+        txtUser = new JTextField() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 20, 20));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        txtUser.setOpaque(false);
+        txtUser.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
         txtUser.setBounds(40, 155, 270, 35);
         loginCard.add(txtUser);
 
@@ -106,27 +118,63 @@ public class LoginView extends JFrame {
         lblPass.setBounds(40, 210, 100, 20);
         loginCard.add(lblPass);
 
-        txtPass = new JPasswordField();
+        txtPass = new JPasswordField() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 20, 20));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        txtPass.setOpaque(false);
+        txtPass.setBorder(BorderFactory.createEmptyBorder(5, 12, 5, 12));
         txtPass.setBounds(40, 235, 270, 35);
         loginCard.add(txtPass);
 
         
-        btnLogin = new JButton("INGRESAR");
+        btnLogin = new JButton("INGRESAR") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 25, 25));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
         btnLogin.setBounds(40, 320, 270, 45);
         btnLogin.setBackground(COLOR_GRANATE);
         btnLogin.setForeground(Color.WHITE);
         btnLogin.setFocusPainted(false);
         btnLogin.setBorderPainted(false);
+        btnLogin.setContentAreaFilled(false);
+        btnLogin.setOpaque(false);
         btnLogin.setFont(new Font("SansSerif", Font.BOLD, 14));
         loginCard.add(btnLogin);
         getRootPane().setDefaultButton(btnLogin);
 
-        btnRegister = new JButton("REGISTRAR");
+        btnRegister = new JButton("REGISTRAR") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getBackground());
+                g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 25, 25));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
         btnRegister.setBounds(40, 380, 270, 45);
         btnRegister.setBackground(Color.decode("#7DAACB"));
         btnRegister.setForeground(Color.WHITE);
         btnRegister.setFocusPainted(false);
         btnRegister.setBorderPainted(false);
+        btnRegister.setContentAreaFilled(false);
+        btnRegister.setOpaque(false);
         btnRegister.setFont(new Font("SansSerif", Font.BOLD, 14));
         loginCard.add(btnRegister);
 

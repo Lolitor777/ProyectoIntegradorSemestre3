@@ -8,7 +8,7 @@ public class DatabaseConnection {
     
     private static final String URL = "jdbc:mysql://localhost:3306/sgpeluqueria";
     private static final String USER = "root";
-    private static final String PASSWORD = "123456789";
+    private static final String PASSWORD = "elmike901";
     
     public static Connection getConnection() {
         Connection cn = null;

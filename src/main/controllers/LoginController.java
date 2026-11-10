@@ -18,7 +18,9 @@ public class LoginController {
         this.vista = vista;
         this.dao = dao;
         this.vistaRegistro = new RegisterView();
-        
+
+        new RegisterController(vistaRegistro, dao);
+        this.vistaRegistro.getBtnBackToLogin().addActionListener(e -> volverAlLogin());
         this.vista.getBtnLogin().addActionListener(e -> autenticar());
         this.vista.getBtnRegister().addActionListener(e -> abrirRegistro());
     }
@@ -43,9 +45,13 @@ public class LoginController {
     }
 
     private void abrirRegistro() {
-        new RegisterController(vistaRegistro, dao);
-        vistaRegistro.setVisible(true); 
-        vista.dispose();
+        vistaRegistro.setVisible(true);
+        vista.setVisible(false);
+    }
+
+    private void volverAlLogin() {
+        vistaRegistro.setVisible(false);
+        vista.setVisible(true);
     }
 
     

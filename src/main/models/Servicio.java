@@ -5,7 +5,7 @@ public class Servicio {
     private String nombre;
     private double precio;
     private int comisionServicio;
-    private Integer idInsumo; // Puede ser null si el servicio no requiere insumos iniciales
+    private Integer idInsumo; 
     public int getIdServicio() {
         return idServicio;
     }

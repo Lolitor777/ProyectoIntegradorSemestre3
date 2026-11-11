@@ -31,10 +31,7 @@ public class Rol {
         this.nombreRol = nombreRol;
     }
 
-    /**
-     * Sobrescribimos toString para que al cargar el ComboBox 
-     * se muestre el nombre del rol directamente.
-     */
+    
     @Override
     public String toString() {
         return nombreRol;

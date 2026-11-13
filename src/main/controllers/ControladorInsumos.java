@@ -1,5 +1,6 @@
 package main.controllers;
 
+import java.awt.Color;
 import java.util.List;
 import javax.swing.JOptionPane;
 import main.models.dao.InsumosDAO;
@@ -15,13 +16,29 @@ public class ControladorInsumos {
         this.insumoDao = new InsumosDAO();
 
         refrescarTabla();
+        actualizarEstadoBoton(); // Estado inicial: REGISTRAR
 
-        this.vista.registrarButton.addActionListener(e -> registrarInsumo());
+        this.vista.guardarButton.addActionListener(e -> guardarInsumo());
         this.vista.eliminarButton.addActionListener(e -> eliminarSeleccionado());
+
+        // Listener para cargar datos al seleccionar fila y cambiar botón
+        this.vista.tabla.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                if (vista.tabla.getSelectedRow() != -1) {
+                    cargarDatosSeleccionado();
+                }
+                actualizarEstadoBoton();
+            }
+        });
     }
 
-    private void registrarInsumo() {
+    private void actualizarEstadoBoton() {
+        boolean haySeleccion = vista.tabla.getSelectedRow() != -1;
+        vista.guardarButton.setText(haySeleccion ? "ACTUALIZAR" : "REGISTRAR");
+        vista.guardarButton.setBackground(haySeleccion ? new Color(60, 170, 100) : new Color(125, 170, 203));
+    }
 
+    private void guardarInsumo() {
         if (vista.nombreField.getText().isEmpty() ||
                 vista.cantidadField.getText().isEmpty() ||
                 vista.precioField.getText().isEmpty()) {
@@ -30,12 +47,21 @@ public class ControladorInsumos {
         }
 
         try {
-
             String nombre = vista.nombreField.getText();
             int stock = Integer.parseInt(vista.cantidadField.getText());
             double precio = Double.parseDouble(vista.precioField.getText());
 
-            if (insumoDao.registrarInsumo(vista, nombre, stock, precio)) {
+            boolean exito;
+            if (vista.tabla.getSelectedRow() != -1) {
+                // MODO ACTUALIZAR
+                int id = (int) vista.tabla.getValueAt(vista.tabla.getSelectedRow(), 0);
+                exito = insumoDao.actualizarInsumo(vista, id, nombre, stock, precio);
+            } else {
+                // MODO REGISTRAR
+                exito = insumoDao.registrarInsumo(vista, nombre, stock, precio);
+            }
+
+            if (exito) {
                 limpiarCampos();
                 refrescarTabla();
             }
@@ -71,8 +97,18 @@ public class ControladorInsumos {
 
         if (confirmar == JOptionPane.YES_OPTION) {
             if (insumoDao.eliminarInsumo(vista, id)) {
+                limpiarCampos();
                 refrescarTabla(); 
             }
+        }
+    }
+
+    private void cargarDatosSeleccionado() {
+        int fila = vista.tabla.getSelectedRow();
+        if (fila != -1) {
+            vista.nombreField.setText((String) vista.tabla.getValueAt(fila, 1));
+            vista.cantidadField.setText(String.valueOf(vista.tabla.getValueAt(fila, 2)));
+            vista.precioField.setText(String.valueOf(vista.tabla.getValueAt(fila, 3)));
         }
     }
 
@@ -80,6 +116,7 @@ public class ControladorInsumos {
         vista.nombreField.setText("");
         vista.cantidadField.setText("");
         vista.precioField.setText("");
+        vista.tabla.clearSelection();
         vista.nombreField.requestFocus();
     }
 }

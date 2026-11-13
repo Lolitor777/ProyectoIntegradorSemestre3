@@ -4,6 +4,8 @@ import main.config.DatabaseConnection;
 import main.models.Persona;
 import main.views.VistaGenerarServicio;
 import main.views.VistaReportes;
+import main.views.VistaGestionClientes;
+import main.views.ListadoAsesoresView;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -132,33 +134,30 @@ public class PersonaDAO {
         }
     }
 
-    public List<Persona> listarAsesores() {
-        List<Persona> lista = new ArrayList<>();
-        // Aseguramos que la consulta pida el id_rol explícitamente
-        String sql = "SELECT p.*, r.nombre_rol FROM personas p " +
+    public List<Object[]> listarPersonal() {
+        List<Object[]> lista = new ArrayList<>();
+        // Incluye roles 1 (Administrador) y 2 (Asesor)
+        String sql = "SELECT p.id_persona, p.nombre_persona, p.telefono, p.correo_electronico, p.direccion, p.id_rol, r.nombre_rol " +
+                "FROM personas p " +
                 "INNER JOIN roles r ON p.id_rol = r.id_rol " +
-                "WHERE p.id_rol = 2";
+                "WHERE p.id_rol IN (1, 2) " +
+                "ORDER BY p.nombre_persona";
 
         try (Connection cn = DatabaseConnection.getConnection();
                 PreparedStatement ps = cn.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                Persona p = new Persona();
-                p.setIdPersona(rs.getInt("id_persona"));
-                p.setNombrePersona(rs.getString("nombre_persona"));
-                p.setTelefono(rs.getString("telefono"));
-                p.setCorreoElectronico(rs.getString("correo_electronico"));
-
-                // --- ESTA ES LA LÍNEA QUE FALTABA ---
-                p.setIdRol(rs.getInt("id_rol"));
-                // ------------------------------------
-
-                // Seguimos usando el campo dirección temporalmente para el nombre del rol en la
-                // tabla
-                p.setDireccion(rs.getString("nombre_rol"));
-
-                lista.add(p);
+                Object[] fila = {
+                        rs.getInt("id_persona"),
+                        rs.getString("nombre_persona"),
+                        rs.getString("telefono"),
+                        rs.getString("correo_electronico"),
+                        rs.getString("direccion"),  // Dirección real
+                        rs.getString("nombre_rol"), // Nombre del rol (Administrador/Asesor)
+                        rs.getInt("id_rol")         // ID del rol
+                };
+                lista.add(fila);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -222,5 +221,120 @@ public class PersonaDAO {
         }
 
         return 0;
+    }
+
+    // --- NUEVOS MÉTODOS PARA GESTIÓN DE CLIENTES ---
+    
+    public List<Object[]> listarClientes(VistaGestionClientes vista) {
+        List<Object[]> lista = new ArrayList<>();
+        String sql = "SELECT id_persona, nombre_persona, telefono, correo_electronico, direccion FROM personas WHERE id_rol = 3 ORDER BY nombre_persona";
+
+        try (Connection con = DatabaseConnection.getConnection();
+                Statement st = con.createStatement();
+                ResultSet rs = st.executeQuery(sql)) {
+
+            while (rs.next()) {
+                Object[] fila = {
+                        rs.getInt("id_persona"),
+                        rs.getString("nombre_persona"),
+                        rs.getString("telefono"),
+                        rs.getString("correo_electronico"),
+                        rs.getString("direccion")
+                };
+                lista.add(fila);
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al listar clientes: " + e.getMessage());
+        }
+        return lista;
+    }
+
+    public boolean registrarCliente(VistaGestionClientes vista, String nombre, String telefono, String correo, String direccion) {
+        String sql = "INSERT INTO personas (nombre_persona, telefono, correo_electronico, direccion, id_rol, password) VALUES (?, ?, ?, ?, 3, 'cliente123')";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+            ps.setString(2, telefono);
+            ps.setString(3, correo);
+            ps.setString(4, direccion);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                JOptionPane.showMessageDialog(vista, "Cliente registrado correctamente.");
+                return true;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al registrar: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean actualizarCliente(VistaGestionClientes vista, int id, String nombre, String telefono, String correo, String direccion) {
+        String sql = "UPDATE personas SET nombre_persona = ?, telefono = ?, correo_electronico = ?, direccion = ? WHERE id_persona = ? AND id_rol = 3";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+            ps.setString(2, telefono);
+            ps.setString(3, correo);
+            ps.setString(4, direccion);
+            ps.setInt(5, id);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                JOptionPane.showMessageDialog(vista, "Cliente actualizado correctamente.");
+                return true;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al actualizar: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean eliminarCliente(VistaGestionClientes vista, int id) {
+        String sql = "DELETE FROM personas WHERE id_persona = ? AND id_rol = 3";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                JOptionPane.showMessageDialog(vista, "Cliente eliminado.");
+                return true;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al eliminar: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // --- NUEVO MÉTODO PARA ACTUALIZAR ASESOR ---
+    public boolean actualizarAsesor(ListadoAsesoresView vista, int id, String nombre, String telefono, String correo, String direccion, int idRol) {
+        String sql = "UPDATE personas SET nombre_persona = ?, telefono = ?, correo_electronico = ?, direccion = ?, id_rol = ? WHERE id_persona = ?";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+            ps.setString(2, telefono);
+            ps.setString(3, correo);
+            ps.setString(4, direccion);
+            ps.setInt(5, idRol);
+            ps.setInt(6, id);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                JOptionPane.showMessageDialog(vista, "Asesor actualizado correctamente.");
+                return true;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al actualizar: " + e.getMessage());
+        }
+        return false;
     }
 }

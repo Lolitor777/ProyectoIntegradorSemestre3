@@ -13,7 +13,7 @@ public class VistaInsumos extends JFrame {
     public JTextField nombreField;
     public JTextField cantidadField;
     public JTextField precioField;
-    public JButton registrarButton;
+    public JButton guardarButton;
     public JTable tabla;
     public DefaultTableModel tableModel;
     public JButton eliminarButton;
@@ -76,18 +76,17 @@ public class VistaInsumos extends JFrame {
     
         fgbc.gridx = 0;
         fgbc.gridy = 3;
-        fgbc.gridwidth = 1; // Cambiado de 2 a 1 para que no ocupe toda la fila
-        registrarButton = new JButton("REGISTRAR"); // Nombre acortado para que quepa bien
-        registrarButton.setBackground(COLOR_PRIMARY);
-        registrarButton.setForeground(Color.WHITE);
-        registrarButton.setFocusPainted(false);
-        registrarButton.setFont(new Font("SansSerif", Font.BOLD, 12));
-        formPanel.add(registrarButton, fgbc);
+        fgbc.gridwidth = 2;
+        guardarButton = new JButton("REGISTRAR");
+        guardarButton.setBackground(COLOR_PRIMARY);
+        guardarButton.setForeground(Color.WHITE);
+        guardarButton.setFocusPainted(false);
+        guardarButton.setFont(new Font("SansSerif", Font.BOLD, 12));
+        formPanel.add(guardarButton, fgbc);
 
-       
-        fgbc.gridx = 1; 
-        fgbc.gridy = 3; 
-        fgbc.gridwidth = 1;
+        fgbc.gridx = 0; 
+        fgbc.gridy = 4; 
+        fgbc.gridwidth = 2;
         eliminarButton = new JButton("ELIMINAR");
         eliminarButton.setBackground(new Color(206, 38, 38)); 
         eliminarButton.setForeground(Color.WHITE);

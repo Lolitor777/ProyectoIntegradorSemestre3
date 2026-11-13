@@ -9,6 +9,7 @@ import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
 import main.controllers.ControladorInsumos;
 import main.controllers.ControladorReportes;
+import main.controllers.ControladorGestionClientes;
 import main.controllers.ServicioController;
 
 import java.awt.*;
@@ -178,8 +179,9 @@ public class DashboardView extends JFrame implements ActionListener {
         sectionTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
         sectionTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
+        // 3 columnas, 2 filas
         GridBagLayout modulesLayout = new GridBagLayout();
-        modulesLayout.columnWeights = new double[] { 1, 1, 1, 1, 1, 1 };
+        modulesLayout.columnWeights = new double[] { 1, 1, 1 };
         JPanel modules = new JPanel(modulesLayout);
         modules.setOpaque(false);
 
@@ -192,12 +194,17 @@ public class DashboardView extends JFrame implements ActionListener {
         JButton reportesButton = createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes");
         JButton empleadoButton = createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90),
                 "Registrar empleado");
+        JButton clientesButton = createModuleButton(loadImageIcon("boton gestion clientes.jpg", 90, 90),
+                "Gestión de\nClientes");
 
+        // Fila 0: 3 botones
         addModuleToGrid(modules, catalogoButton, 0, 0);
-        addModuleToGrid(modules, serviciosButton, 2, 0);
-        addModuleToGrid(modules, insumosButton, 4, 0);
-        addModuleToGrid(modules, reportesButton, 1, 1);
-        addModuleToGrid(modules, empleadoButton, 3, 1);
+        addModuleToGrid(modules, serviciosButton, 1, 0);
+        addModuleToGrid(modules, insumosButton, 2, 0);
+        // Fila 1: 3 botones
+        addModuleToGrid(modules, reportesButton, 0, 1);
+        addModuleToGrid(modules, empleadoButton, 1, 1);
+        addModuleToGrid(modules, clientesButton, 2, 1);
 
         modulesWrapper.add(sectionTitle, BorderLayout.NORTH);
         modulesWrapper.add(modules, BorderLayout.CENTER);
@@ -209,7 +216,7 @@ public class DashboardView extends JFrame implements ActionListener {
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = column;
         constraints.gridy = row;
-        constraints.gridwidth = 2;
+        constraints.gridwidth = 1;
         constraints.weightx = 1;
         constraints.weighty = 1;
         constraints.fill = GridBagConstraints.BOTH;
@@ -229,8 +236,6 @@ public class DashboardView extends JFrame implements ActionListener {
         button.setBackground(COLOR_CARD);
         button.setForeground(COLOR_TEXT.darker());
         button.setFocusPainted(false);
-        button.setOpaque(false);
-        button.setContentAreaFilled(false);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
 
@@ -315,8 +320,8 @@ public class DashboardView extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() instanceof JButton) {
-        JButton btn = (JButton) e.getSource();
-        String command = btn.getActionCommand();
+            JButton btn = (JButton) e.getSource();
+            String command = btn.getActionCommand().trim();
 
             if (command.equals("Catálogo Servicios\ny Tarifas")) {
                 VistaCatalogoServicios vistaServicios = new VistaCatalogoServicios();
@@ -342,10 +347,16 @@ public class DashboardView extends JFrame implements ActionListener {
                 vistaReportes.setVisible(true);
             }
         
-        if (command.equals("Control de Insumos")) { 
+if (command.equals("Control de Insumos")) {
             VistaInsumos vistaInsumo = new VistaInsumos();
             new ControladorInsumos(vistaInsumo);
             vistaInsumo.setVisible(true);
+        }
+
+        if (command.equals("Gestión de\nClientes")) {
+            VistaGestionClientes vistaGestionClientes = new VistaGestionClientes();
+            new ControladorGestionClientes(vistaGestionClientes);
+            vistaGestionClientes.setVisible(true);
         }
     }
 }
@@ -429,9 +440,6 @@ public class DashboardView extends JFrame implements ActionListener {
     }
 
     private void actualizarIndicadoresReales() {
-        String url = "jdbc:mysql://localhost:3306/sgpeluqueria";
-        String user = "root";
-        String pass = "123456789";
 
         // Consultas optimizadas para el día laboral
         String sqlServicios = "SELECT COUNT(*) FROM facturas WHERE DATE(fecha) = CURDATE()";

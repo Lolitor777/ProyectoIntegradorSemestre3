@@ -98,4 +98,26 @@ public class InsumosDAO {
         }
         return false;
     }
+
+    public boolean actualizarInsumo(VistaInsumos vista, int idInsumo, String nombre, int stock, double costo) {
+        String sql = "UPDATE insumos SET nombre = ?, costo = ?, stock = ? WHERE id_insumo = ?";
+
+        try (Connection con = DatabaseConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, nombre);
+            ps.setDouble(2, costo);
+            ps.setInt(3, stock);
+            ps.setInt(4, idInsumo);
+
+            int filasAfectadas = ps.executeUpdate();
+            if (filasAfectadas > 0) {
+                JOptionPane.showMessageDialog(vista, "Insumo actualizado correctamente.");
+                return true;
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(vista, "Error al actualizar: " + e.getMessage());
+        }
+        return false;
+    }
 }

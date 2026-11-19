@@ -170,6 +170,7 @@ CREATE TABLE `servicios` (
   `precio` decimal(10,2) DEFAULT NULL,
   `comision_servicio` int DEFAULT '0',
   `id_insumo` int DEFAULT NULL,
+  `estado` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id_servicio`),
   KEY `id_insumo` (`id_insumo`),
   CONSTRAINT `servicios_ibfk_1` FOREIGN KEY (`id_insumo`) REFERENCES `insumos` (`id_insumo`)
@@ -182,7 +183,7 @@ CREATE TABLE `servicios` (
 
 LOCK TABLES `servicios` WRITE;
 /*!40000 ALTER TABLE `servicios` DISABLE KEYS */;
-INSERT INTO `servicios` VALUES (5,'Alisado',90000.00,10,NULL),(6,'Manicura',400000.00,10,NULL);
+INSERT INTO `servicios` VALUES (5,'Alisado',90000.00,10,NULL,1),(6,'Manicura',400000.00,10,NULL,1);
 /*!40000 ALTER TABLE `servicios` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -194,5 +195,8 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Migración sugerida para bases de datos existentes:
+-- ALTER TABLE servicios ADD COLUMN estado TINYINT(1) NOT NULL DEFAULT 1;
 
 -- Dump completed on 2026-11-10 20:12:02

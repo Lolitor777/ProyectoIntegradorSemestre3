@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 
+import main.models.Persona;
 import main.config.DatabaseConnection;
 import main.controllers.AsesorController;
 import main.controllers.ControladorGenerarServicio;
@@ -36,6 +37,11 @@ public class DashboardView extends JFrame implements ActionListener {
     private JLabel lblClientesHoy;
 
     public DashboardView() {
+        this(null);
+    }
+
+    public DashboardView(Persona usuario) {
+        this.usuarioLogueado = usuario;
         super("Control Operativo de Belleza - SGS");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -49,6 +55,8 @@ public class DashboardView extends JFrame implements ActionListener {
         });
         timerRefresco.start();
     }
+
+    private Persona usuarioLogueado;
 
     private void initUI() {
         JPanel root = new JPanel(new BorderLayout(20, 20));
@@ -68,29 +76,80 @@ public class DashboardView extends JFrame implements ActionListener {
         JPanel header = new JPanel(new BorderLayout(10, 10));
         header.setOpaque(false);
 
-        // Panel izquierdo con botón de administrador y nombre del salón
+        // Panel izquierdo con perfil del usuario y nombre del salón
         JPanel headerLeft = new JPanel();
         headerLeft.setLayout(new BoxLayout(headerLeft, BoxLayout.Y_AXIS));
         headerLeft.setOpaque(false);
 
-        JButton adminButton = createRoundedButton("Administrador");
-        adminButton.setIcon(loadImageIcon("boton administrador.jpg", 35, 35));
-        adminButton.setHorizontalTextPosition(SwingConstants.CENTER);
-        adminButton.setVerticalTextPosition(SwingConstants.BOTTOM);
-        adminButton.setIconTextGap(5);
-        adminButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        adminButton.setBackground(COLOR_CARD);
-        adminButton.setForeground(COLOR_TEXT.darker());
-        adminButton.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 10));
-        adminButton.setFocusPainted(false);
-        adminButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        adminButton.setMaximumSize(new Dimension(120, 80));
-        adminButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        addHoverEffect(adminButton, 10);
+        String nombreCompleto = (usuarioLogueado != null && usuarioLogueado.getNombrePersona() != null)
+                ? usuarioLogueado.getNombrePersona()
+                : "Usuario";
+        String[] partesNombre = nombreCompleto.trim().split("\\s+");
+        String primerNombre = partesNombre[0];
+        String inicial = primerNombre.substring(0, 1).toUpperCase();
 
-        headerLeft.add(adminButton);
+        JPanel contenedorPerfil = new JPanel();
+        contenedorPerfil.setLayout(new BoxLayout(contenedorPerfil, BoxLayout.Y_AXIS));
+        contenedorPerfil.setOpaque(false);
+        contenedorPerfil.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel cuadradoInicial = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.setColor(COLOR_ACCENT);
+                g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+                g2d.setColor(Color.WHITE);
+                g2d.setFont(new Font("SansSerif", Font.BOLD, 24));
+                FontMetrics fm = g2d.getFontMetrics();
+                int x = (getWidth() - fm.stringWidth(inicial)) / 2;
+                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+                g2d.drawString(inicial, x, y);
+                g2d.dispose();
+            }
+        };
+        cuadradoInicial.setPreferredSize(new Dimension(40, 40));
+        cuadradoInicial.setMaximumSize(new Dimension(40, 40));
+        cuadradoInicial.setMinimumSize(new Dimension(40, 40));
+        cuadradoInicial.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel lblNombrePerfil = new JLabel(primerNombre);
+        lblNombrePerfil.setFont(new Font("SansSerif", Font.BOLD, 13));
+        lblNombrePerfil.setForeground(COLOR_ACCENT);
+        lblNombrePerfil.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        contenedorPerfil.add(cuadradoInicial);
+        contenedorPerfil.add(Box.createVerticalStrut(6));
+        contenedorPerfil.add(lblNombrePerfil);
+
+        JButton btnPerfil = createRoundedButton("");
+        btnPerfil.setPreferredSize(new Dimension(120, 100));
+        btnPerfil.setMaximumSize(new Dimension(120, 100));
+        btnPerfil.setMinimumSize(new Dimension(120, 100));
+        btnPerfil.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnPerfil.setBackground(COLOR_CARD);
+        btnPerfil.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
+        btnPerfil.setFocusPainted(false);
+        btnPerfil.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnPerfil.setLayout(new BoxLayout(btnPerfil, BoxLayout.Y_AXIS));
+        btnPerfil.add(contenedorPerfil);
+
+        btnPerfil.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                btnPerfil.setBorder(createRoundedBorder(COLOR_ACCENT, 1, 18));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                btnPerfil.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
+            }
+        });
+
+        headerLeft.add(btnPerfil);
         headerLeft.add(Box.createVerticalStrut(10));
-        // headerLeft.add(salonLabel);
 
         JLabel logo = new JLabel(loadImageIcon("logo_cob.png", 500, 120));
         logo.setHorizontalAlignment(SwingConstants.CENTER);
@@ -468,7 +527,6 @@ if (command.equals("Control de Insumos")) {
                 lblClientesHoy.setText(String.valueOf(rs3.getInt(1)));
             }
 
-            System.out.println("Dashboard actualizado automáticamente: " + new java.util.Date());
 
         } catch (SQLException e) {
             System.err.println("Error en auto-refresco: " + e.getMessage());

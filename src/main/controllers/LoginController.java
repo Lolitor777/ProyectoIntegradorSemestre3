@@ -33,7 +33,7 @@ public class LoginController {
             Persona p = dao.validarUsuario(correo, pass);
 
             if (p != null) {
-                DashboardView dashboard = new DashboardView();
+                DashboardView dashboard = new DashboardView(p);
                 dashboard.setVisible(true);
                 vista.dispose();
             } else {

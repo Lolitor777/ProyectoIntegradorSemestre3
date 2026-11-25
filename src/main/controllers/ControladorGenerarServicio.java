@@ -2,6 +2,7 @@ package main.controllers;
 
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.ItemEvent;
 import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
@@ -69,17 +70,42 @@ public class ControladorGenerarServicio {
 
         this.vista.btnLimpiar.addActionListener(e -> limpiarCampos());
 
+        this.vista.cbMetodosPago.addItemListener(e -> actualizarEstadoBotonFactura());
+
         this.vista.txtTelefono.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent evt) {
                 buscarClientePorTelefono();
             }
         });
+
+        this.vista.chkTratamientoDatos.addItemListener(e -> {
+            boolean habilitado = e.getStateChange() == ItemEvent.SELECTED;
+            vista.txtNombreCliente.setEnabled(habilitado);
+            vista.txtTelefono.setEnabled(habilitado);
+            vista.txtCorreo.setEnabled(habilitado);
+            vista.txtDireccion.setEnabled(habilitado);
+            vista.btnRegistrarCliente.setEnabled(habilitado);
+            actualizarEstadoBotonFactura();
+        });
     }
 
     private void actualizarEstadoBotonFactura() {
-        boolean clienteValido = (idClienteActual != -1);
-        vista.btnFinalizarServicio.setEnabled(clienteValido);
+        boolean camposLlenos = !vista.txtNombreCliente.getText().trim().isEmpty()
+                && !vista.txtTelefono.getText().trim().isEmpty()
+                && !vista.txtCorreo.getText().trim().isEmpty()
+                && !vista.txtDireccion.getText().trim().isEmpty();
+        boolean servicioAñadido = contadorServicios > 0;
+        boolean pagoSeleccionado = vista.cbMetodosPago.getSelectedIndex() > 0;
+
+        boolean habilitado;
+        if (vista.chkTratamientoDatos.isSelected()) {
+            habilitado = camposLlenos && servicioAñadido && pagoSeleccionado;
+        } else {
+            habilitado = servicioAñadido && pagoSeleccionado;
+        }
+
+        vista.btnFinalizarServicio.setEnabled(habilitado);
     }
 
     private void limpiarCampos() {
@@ -92,6 +118,7 @@ public class ControladorGenerarServicio {
         vista.txtTelefono.setText("");
         vista.txtCorreo.setText("");
         vista.txtDireccion.setText("");
+        actualizarEstadoBotonFactura();
     }
 
     private void buscarClientePorTelefono() {
@@ -103,6 +130,7 @@ public class ControladorGenerarServicio {
             vista.txtNombreCliente.setText(cliente.get("nombre"));
             vista.txtCorreo.setText(cliente.get("correo"));
             vista.txtDireccion.setText(cliente.get("direccion"));
+            actualizarEstadoBotonFactura();
         }
         else return;
 
@@ -150,6 +178,7 @@ public class ControladorGenerarServicio {
 
         vista.txtAreaDetalle.append(String.format("\nServicio %d: %s\n\tPrecio: %.2f  Comisión: %.2f\n",
                 contadorServicios, servicio, precio, comision));
+        actualizarEstadoBotonFactura();
     }
 
     private void añadirInsumoAlRecuadro() {
@@ -172,9 +201,22 @@ public class ControladorGenerarServicio {
     }
 
     private void guardarFacturaBD() {
-        if (contadorServicios == 0 || idClienteActual == -1) {
-            JOptionPane.showMessageDialog(vista, "Faltan datos (Servicios o Cliente).");
+        if (contadorServicios == 0) {
+            JOptionPane.showMessageDialog(vista, "Faltan datos (Servicios).");
             return;
+        }
+
+        if (vista.chkTratamientoDatos.isSelected() && idClienteActual == -1) {
+            JOptionPane.showMessageDialog(vista, "El cliente es obligatorio cuando se acepta el tratamiento de datos.");
+            return;
+        }
+
+        if (!vista.chkTratamientoDatos.isSelected() && idClienteActual == -1) {
+            idClienteActual = pDAO.obtenerIdClienteGenerico();
+            if (idClienteActual == -1) {
+                JOptionPane.showMessageDialog(vista, "No se pudo asignar un cliente predeterminado.");
+                return;
+            }
         }
 
         if (vista.cbMetodosPago.getSelectedIndex() <= 0) {

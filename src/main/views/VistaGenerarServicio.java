@@ -7,6 +7,7 @@ import java.awt.*;
 public class VistaGenerarServicio extends JFrame {
     // Componentes del Cliente
     public JTextField txtNombreCliente, txtTelefono, txtCorreo, txtDireccion;
+    public JCheckBox chkTratamientoDatos;
     public JButton btnRegistrarCliente;
 
     // Componentes de Selección
@@ -71,8 +72,18 @@ public class VistaGenerarServicio extends JFrame {
         btnRegistrarCliente.setBackground(colorAzul);
         btnRegistrarCliente.setForeground(Color.WHITE);
         btnRegistrarCliente.setFocusPainted(false);
+
+        chkTratamientoDatos = new JCheckBox("Tratamiento de datos personales");
+        chkTratamientoDatos.setSelected(true);
+        chkTratamientoDatos.setBackground(Color.WHITE);
         gbc.gridx = 0;
         gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        gbc.anchor = GridBagConstraints.CENTER;
+        panelIzquierdo.add(chkTratamientoDatos, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
         gbc.gridwidth = 2;
         gbc.anchor = GridBagConstraints.CENTER;
         panelIzquierdo.add(btnRegistrarCliente, gbc);

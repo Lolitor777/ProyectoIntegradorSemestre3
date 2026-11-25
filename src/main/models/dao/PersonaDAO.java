@@ -227,7 +227,7 @@ public class PersonaDAO {
     
     public List<Object[]> listarClientes(VistaGestionClientes vista) {
         List<Object[]> lista = new ArrayList<>();
-        String sql = "SELECT id_persona, nombre_persona, telefono, correo_electronico, direccion FROM personas WHERE id_rol = 3 ORDER BY nombre_persona";
+        String sql = "SELECT id_persona, nombre_persona, telefono, correo_electronico, direccion FROM personas WHERE id_rol = 3 AND telefono != 0000000000 ORDER BY nombre_persona";
 
         try (Connection con = DatabaseConnection.getConnection();
                 Statement st = con.createStatement();
@@ -311,6 +311,29 @@ public class PersonaDAO {
             JOptionPane.showMessageDialog(vista, "Error al eliminar: " + e.getMessage());
         }
         return false;
+    }
+
+    public int obtenerIdClienteGenerico() {
+        String sqlCheck = "SELECT id_persona FROM personas WHERE nombre_persona = 'Cliente Sin Datos' AND id_rol = 3";
+        String sqlInsert = "INSERT INTO personas (nombre_persona, telefono, correo_electronico, direccion, id_rol, password) VALUES ('Cliente Sin Datos', '0000000000', '', '', 3, 'cliente123')";
+
+        try (Connection con = DatabaseConnection.getConnection()) {
+            PreparedStatement psCheck = con.prepareStatement(sqlCheck);
+            ResultSet rs = psCheck.executeQuery();
+            if (rs.next()) {
+                return rs.getInt("id_persona");
+            }
+
+            PreparedStatement psIns = con.prepareStatement(sqlInsert, PreparedStatement.RETURN_GENERATED_KEYS);
+            psIns.executeUpdate();
+            ResultSet rsKeys = psIns.getGeneratedKeys();
+            if (rsKeys.next()) {
+                return rsKeys.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al obtener cliente generico: " + e.getMessage());
+        }
+        return -1;
     }
 
     // --- NUEVO MÉTODO PARA ACTUALIZAR ASESOR ---

@@ -79,23 +79,30 @@ public class PersonaDAO {
 
         String sql = "SELECT * FROM personas WHERE correo_electronico = ? AND password = ?";
 
-        try (Connection cn = DatabaseConnection.getConnection();
-                PreparedStatement ps = cn.prepareStatement(sql)) {
-
-            ps.setString(1, correo);
-            ps.setString(2, pass);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                persona = new Persona();
-                persona.setIdPersona(rs.getInt("id_persona"));
-                persona.setNombrePersona(rs.getString("nombre_persona"));
-                persona.setIdRol(rs.getInt("id_rol"));
-                persona.setCorreoElectronico(rs.getString("correo_electronico"));
-                persona.setPassword(rs.getString("password"));
+        try (Connection cn = DatabaseConnection.getConnection()) {
+            if (cn == null) {
+                throw new IllegalStateException(
+                        "No fue posible conectar con la base de datos. Verifica que MySQL esté iniciado y que la configuración sea correcta.");
             }
+
+            try (PreparedStatement ps = cn.prepareStatement(sql)) {
+                ps.setString(1, correo);
+                ps.setString(2, pass);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        persona = new Persona();
+                        persona.setIdPersona(rs.getInt("id_persona"));
+                        persona.setNombrePersona(rs.getString("nombre_persona"));
+                        persona.setIdRol(rs.getInt("id_rol"));
+                        persona.setCorreoElectronico(rs.getString("correo_electronico"));
+                        persona.setPassword(rs.getString("password"));
+                    }
+                }
+            }
+
         } catch (SQLException e) {
-            System.err.println("Error en la validación de credenciales: " + e.getMessage());
+            System.err.println("Error al validar las credenciales: " + e.getMessage());
+            throw new IllegalStateException("No se pudieron validar las credenciales en la base de datos.", e);
         }
         return persona;
     }

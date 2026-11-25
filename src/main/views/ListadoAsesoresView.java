@@ -8,7 +8,7 @@ public class ListadoAsesoresView extends JDialog {
     public JTable tablaAsesores;
     public DefaultTableModel modelo;
     public JButton btnEliminar, btnGuardar;
-    
+
     // Formulario
     public JTextField txtNombre, txtTelefono, txtCorreo, txtDireccion;
     public JComboBox<String> cbCargo;

@@ -1,21 +1,19 @@
 package main.views;
 
 import javax.swing.*;
-import javax.swing.border.TitledBorder;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 
 public class VistaGenerarServicio extends JFrame {
-    // Componentes del Cliente
     public JTextField txtNombreCliente, txtTelefono, txtCorreo, txtDireccion;
     public JButton btnRegistrarCliente;
 
-    // Componentes de Selección
     public JComboBox<String> cbAsesores, cbServicios, cbInsumos;
     public JTextField txtCantidadInsumo;
     public JButton btnAñadirServicio, btnAñadirInsumo;
     public JComboBox<String> cbMetodosPago;
 
-    // Recuadro y Botones Finales
     public JTextArea txtAreaDetalle;
     public JButton btnFinalizarServicio, btnLimpiar;
 
@@ -77,8 +75,7 @@ public class VistaGenerarServicio extends JFrame {
         gbc.anchor = GridBagConstraints.CENTER;
         panelIzquierdo.add(btnRegistrarCliente, gbc);
 
-        // --- PANEL DERECHO: DETALLE ---
-        JPanel panelDerecho = new JPanel(new BorderLayout(10, 10));
+        JPanel panelDerecho = new JPanel(new BorderLayout(14, 14));
         panelDerecho.setOpaque(false);
 
         // Subpanel Superior: Selección

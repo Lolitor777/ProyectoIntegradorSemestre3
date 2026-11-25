@@ -1,5 +1,6 @@
 package main.controllers;
 
+import main.models.Persona;
 import main.models.dao.PersonaDAO;
 import main.views.DashboardView;
 import main.views.RegisterView;
@@ -29,7 +30,8 @@ public class RegisterController {
             boolean admin = dao.registrarAdministrador(nombre, telefono, correo, contrasenia, direccion);
 
             if (admin) {
-                DashboardView dashboard = new DashboardView();
+                Persona p = dao.validarUsuario(correo, contrasenia);
+                DashboardView dashboard = new DashboardView(p);
                 dashboard.setVisible(true);
                 vistaRegistro.dispose();
             } else {

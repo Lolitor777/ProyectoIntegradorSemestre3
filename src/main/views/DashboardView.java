@@ -27,12 +27,12 @@ import javax.imageio.ImageIO;
 
 public class DashboardView extends JFrame implements ActionListener {
 
-    private static final Color COLOR_BACKGROUND = new Color(255, 253, 235);
-    private static final Color COLOR_CARD = new Color(255, 255, 255);
-    private static final Color COLOR_PRIMARY = new Color(125, 170, 203);
-    private static final Color COLOR_SECONDARY = new Color(232, 219, 179);
-    private static final Color COLOR_ACCENT = new Color(206, 38, 38);
-    private static final Color COLOR_TEXT = new Color(51, 51, 51);
+    private static final Color COLOR_BACKGROUND = new Color(250, 245, 235);
+    private static final Color COLOR_CARD = new Color(255, 253, 248);
+    private static final Color COLOR_PRIMARY = new Color(112, 12, 49);
+    private static final Color COLOR_SECONDARY = new Color(119, 157, 181);
+    private static final Color COLOR_ACCENT = new Color(190, 151, 83);
+    private static final Color COLOR_TEXT = new Color(78, 64, 67);
     private JLabel lblServiciosHoy;
     private JLabel lblIngresosHoy;
     private JLabel lblClientesHoy;
@@ -40,7 +40,6 @@ public class DashboardView extends JFrame implements ActionListener {
     public DashboardView() {
         super("Control Operativo de Belleza - SGS");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
         initUI();
 
         Timer timerRefresco = new Timer(10000, new ActionListener() {
@@ -63,6 +62,8 @@ public class DashboardView extends JFrame implements ActionListener {
 
         setContentPane(root);
         pack();
+        setSize(1366, 768);
+        setLocationRelativeTo(null);
         setVisible(true);
     }
 
@@ -125,10 +126,12 @@ public class DashboardView extends JFrame implements ActionListener {
         lblIngresosHoy = new JLabel("$0");
         lblClientesHoy = new JLabel("0");
 
-        infoPanel.add(createIndicatorCard("Servicios Hoy", lblServiciosHoy, "boton servicios hoy.jpg", COLOR_PRIMARY));
-        infoPanel.add(createIndicatorCard("Ingresos Hoy", lblIngresosHoy, "boton ingresos hoy.jpg", COLOR_SECONDARY));
-        infoPanel.add(createIndicatorCard("Clientes Atendidos", lblClientesHoy, "boton clientes atendidos.jpg",
-                COLOR_ACCENT));
+        infoPanel.add(createIndicatorCard("Servicios Hoy", lblServiciosHoy,
+                createIcon(MaterialDesign.MDI_CONTENT_CUT, COLOR_PRIMARY, 42), COLOR_PRIMARY));
+        infoPanel.add(createIndicatorCard("Ingresos Hoy", lblIngresosHoy,
+                createIcon(MaterialDesign.MDI_CASH, COLOR_SECONDARY, 42), COLOR_SECONDARY));
+        infoPanel.add(createIndicatorCard("Clientes Atendidos", lblClientesHoy,
+                createIcon(MaterialDesign.MDI_ACCOUNT_MULTIPLE, COLOR_ACCENT, 42), COLOR_ACCENT));
 
         // Ejecutamos la carga inicial de datos
         actualizarIndicadoresReales();
@@ -136,7 +139,7 @@ public class DashboardView extends JFrame implements ActionListener {
         return infoPanel;
     }
 
-    private JPanel createIndicatorCard(String label, JLabel valueLabel, String imageName, Color accent) {
+    private JPanel createIndicatorCard(String label, JLabel valueLabel, Icon indicatorIcon, Color accent) {
         JPanel card = new JPanel(new BorderLayout(10, 10)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -152,7 +155,7 @@ public class DashboardView extends JFrame implements ActionListener {
         card.setOpaque(false);
         card.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
 
-        JLabel icon = new JLabel(loadImageIcon(imageName, 48, 48));
+        JLabel icon = new JLabel(indicatorIcon);
 
         valueLabel.setForeground(COLOR_TEXT.darker());
         valueLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
@@ -187,17 +190,18 @@ public class DashboardView extends JFrame implements ActionListener {
         JPanel modules = new JPanel(modulesLayout);
         modules.setOpaque(false);
 
-        JButton catalogoButton = createModuleButton(loadImageIcon("boton catalogo Servicios y Tarifas.jpg", 90, 90),
-                "Catálogo Servicios\ny Tarifas");
-        JButton serviciosButton = createModuleButton(loadImageIcon("boton Generar Servicios.jpg", 90, 90),
-                "Generar Servicio");
-        JButton insumosButton = createModuleButton(loadImageIcon("boton Control de Insumos.jpg", 90, 90),
-                "Control de Insumos");
-        JButton reportesButton = createModuleButton(loadImageIcon("boton reportes.jpg", 90, 90), "Reportes");
-        JButton empleadoButton = createModuleButton(loadImageIcon("boton configuracion.jpg", 90, 90),
-                "Registrar empleado");
-        JButton clientesButton = createModuleButton(loadImageIcon("boton gestion clientes.jpg", 90, 90),
-                "Gestión de\nClientes");
+        JButton catalogoButton = createModuleButton(createIcon(MaterialDesign.MDI_BOOK_OPEN_PAGE_VARIANT,
+                COLOR_PRIMARY, 52), "Catálogo Servicios\ny Tarifas");
+        JButton serviciosButton = createModuleButton(createIcon(MaterialDesign.MDI_CONTENT_CUT,
+                COLOR_PRIMARY, 52), "Generar Servicio");
+        JButton insumosButton = createModuleButton(createIcon(MaterialDesign.MDI_PACKAGE_VARIANT,
+                COLOR_PRIMARY, 52), "Control de Insumos");
+        JButton reportesButton = createModuleButton(createIcon(MaterialDesign.MDI_CHART_BAR,
+                COLOR_PRIMARY, 52), "Reportes");
+        JButton empleadoButton = createModuleButton(createIcon(MaterialDesign.MDI_ACCOUNT,
+                COLOR_PRIMARY, 52), "Registrar empleado");
+        JButton clientesButton = createModuleButton(createIcon(MaterialDesign.MDI_ACCOUNT_MULTIPLE,
+                COLOR_PRIMARY, 52), "Gestión de\nClientes");
 
         // Fila 0: 3 botones
         addModuleToGrid(modules, catalogoButton, 0, 0);
@@ -234,14 +238,14 @@ public class DashboardView extends JFrame implements ActionListener {
         button.setHorizontalAlignment(SwingConstants.CENTER);
         button.setVerticalTextPosition(SwingConstants.BOTTOM);
         button.setHorizontalTextPosition(SwingConstants.CENTER);
-        button.setFont(new Font("SansSerif", Font.BOLD, 16));
+        button.setFont(new Font("SansSerif", Font.BOLD, 17));
         button.setBackground(COLOR_CARD);
         button.setForeground(COLOR_TEXT.darker());
         button.setFocusPainted(false);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
 
-        button.setPreferredSize(new Dimension(220, 180));
+        button.setPreferredSize(new Dimension(230, 190));
         button.setActionCommand(text);
         button.addActionListener(this);
         button.setIconTextGap(12);
@@ -311,7 +315,7 @@ public class DashboardView extends JFrame implements ActionListener {
         footer.setOpaque(false);
         footer.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
 
-        JLabel footerLabel = new JLabel("© 2026 - Control Operativo de Belleza    Versión 1.0.0");
+        JLabel footerLabel = new JLabel("© 2026 - Control Operativo de Belleza    Versión 2.0");
         footerLabel.setForeground(COLOR_TEXT.darker());
         footerLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         footer.add(footerLabel);
@@ -439,6 +443,14 @@ if (command.equals("Control de Insumos")) {
                 return height;
             }
         };
+    }
+
+    private static Icon createIcon(MaterialDesign icon, Color color, int size) {
+        FontIcon fontIcon = new FontIcon();
+        fontIcon.setIkon(icon);
+        fontIcon.setIconSize(size);
+        fontIcon.setIconColor(color);
+        return fontIcon;
     }
 
     private void actualizarIndicadoresReales() {

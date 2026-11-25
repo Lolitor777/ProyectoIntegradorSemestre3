@@ -1,7 +1,10 @@
 package main.views;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 
@@ -37,7 +40,7 @@ public class VistaCatalogoServicios extends JFrame {
 
     public VistaCatalogoServicios() {
         setTitle("Catálogo de Servicios y Tarifas");
-        setSize(900, 900);
+        setSize(1100, 760);
         setMinimumSize(new Dimension(1000, 700));
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);

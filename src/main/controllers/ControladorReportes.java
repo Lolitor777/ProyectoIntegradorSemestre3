@@ -180,7 +180,7 @@ public class ControladorReportes {
     }
 
     private void vaciarRegistrosMensuales() {
-        int conf = JOptionPane.showConfirmDialog(vista, "¿Borrar TODAS las facturas? Respalde en Excel primero.",
+        int conf = JOptionPane.showConfirmDialog(vista, "¿Borrar todos los soportes? Respalde en Excel primero.",
                 "CUIDADO", JOptionPane.YES_NO_OPTION);
 
         if (conf == JOptionPane.YES_OPTION) {

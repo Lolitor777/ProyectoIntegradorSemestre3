@@ -239,7 +239,7 @@ public class ControladorGenerarServicio {
             vista.txtAreaDetalle.append("\n" + repeatChar('=', 40));
             vista.txtAreaDetalle.append(String.format("\nTOTAL BRUTO: %.2f\nCOMISION TOTAL: %.2f\nTOTAL NETO: %.2f",
                     bruto, totalComisionesAsesor, neto));
-            vista.txtAreaDetalle.append("\nNo. FACTURA: " + folio + "\n" + repeatChar('=', 40));
+            vista.txtAreaDetalle.append("\nNo. SOPORTE: " + folio + "\n" + repeatChar('=', 40));
 
             exportarFacturaPDF(folio);
             idClienteActual = -1;
@@ -265,7 +265,7 @@ public class ControladorGenerarServicio {
             desktop = new File(home, "OneDrive/Desktop");
         }
 
-        String rutaCarpeta = desktop.getAbsolutePath() + "/Facturas_Sistema/";
+        String rutaCarpeta = desktop.getAbsolutePath() + "/Soportes_Servicios/";
 
         try {
             File folder = new File(rutaCarpeta);
@@ -282,7 +282,7 @@ public class ControladorGenerarServicio {
             documento.close();
 
             // Confirmación visual
-            javax.swing.JOptionPane.showMessageDialog(null, "Factura guardada en: " + archivo);
+            javax.swing.JOptionPane.showMessageDialog(null, "Soporte guardado en: " + archivo);
 
         } catch (Exception e) {
             // Esto te dirá exactamente por qué falla en el equipo de tu amigo

@@ -44,7 +44,7 @@ public class FacturaDAO {
 
             if (rs.next()) {
                 int folio = rs.getInt(1);
-                JOptionPane.showMessageDialog(vista, "Factura #" + folio + " registrada.");
+                JOptionPane.showMessageDialog(vista, "Soporte #" + folio + " registrado.");
                 return folio;
             }
         } catch (SQLException ex) {

@@ -1,8 +1,9 @@
 package main.views;
 
 import javax.swing.*;
-import javax.swing.border.TitledBorder;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
 
 public class VistaGenerarServicio extends JFrame {
     private static final Color COLOR_BACKGROUND = new Color(250, 245, 235);
@@ -117,18 +118,7 @@ public class VistaGenerarServicio extends JFrame {
     }
 
     private JPanel createServiceCard() {
-        JPanel card = createCard(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.anchor = GridBagConstraints.WEST;
-
-        JLabel title = createSectionTitle("Generar Servicio");
-        title.setHorizontalAlignment(SwingConstants.CENTER);
-        gbc.gridy = 0;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        card.add(title, gbc);
+        JPanel card = createCard(new BorderLayout(14, 14));
 
         cbAsesores = createComboBox();
         cbServicios = createComboBox();
@@ -138,40 +128,59 @@ public class VistaGenerarServicio extends JFrame {
         txtCantidadInsumo.setText("1");
         txtCantidadInsumo.setPreferredSize(new Dimension(64, 38));
 
-        addControlGroup(card, "Asesor:", cbAsesores, gbc, 1);
+        // --- PANEL IZQUIERDO: ASESOR Y CHECKBOX ---
+        JPanel panelIzquierdo = new JPanel(new GridBagLayout());
+        panelIzquierdo.setOpaque(false);
+        GridBagConstraints lgbc = new GridBagConstraints();
+        lgbc.gridx = 0;
+        lgbc.weightx = 1;
+        lgbc.fill = GridBagConstraints.HORIZONTAL;
+        lgbc.anchor = GridBagConstraints.WEST;
 
-        btnRegistrarCliente = new JButton("Validar / Registrar Cliente");
-        btnRegistrarCliente.setPreferredSize(new Dimension(220, 40));
-        btnRegistrarCliente.setBackground(colorAzul);
-        btnRegistrarCliente.setForeground(Color.WHITE);
-        btnRegistrarCliente.setFocusPainted(false);
+        lgbc.gridy = 0;
+        lgbc.insets = new Insets(0, 0, 5, 0);
+        panelIzquierdo.add(createFieldLabel("Asesor:"), lgbc);
+        lgbc.gridy = 1;
+        lgbc.insets = new Insets(0, 0, 10, 0);
+        panelIzquierdo.add(cbAsesores, lgbc);
 
         chkTratamientoDatos = new JCheckBox("Tratamiento de datos personales");
         chkTratamientoDatos.setSelected(true);
         chkTratamientoDatos.setBackground(Color.WHITE);
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.CENTER;
-        panelIzquierdo.add(chkTratamientoDatos, gbc);
+        lgbc.gridy = 2;
+        lgbc.anchor = GridBagConstraints.CENTER;
+        lgbc.insets = new Insets(0, 0, 10, 0);
+        panelIzquierdo.add(chkTratamientoDatos, lgbc);
 
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 2;
-        gbc.anchor = GridBagConstraints.CENTER;
-        panelIzquierdo.add(btnRegistrarCliente, gbc);
+        card.add(panelIzquierdo, BorderLayout.WEST);
 
         // --- PANEL DERECHO: DETALLE ---
-        JPanel panelDerecho = new JPanel(new BorderLayout(10, 10));
+        JPanel panelDerecho = new JPanel(new GridBagLayout());
         panelDerecho.setOpaque(false);
+        GridBagConstraints rgbc = new GridBagConstraints();
+        rgbc.gridx = 0;
+        rgbc.weightx = 1;
+        rgbc.fill = GridBagConstraints.HORIZONTAL;
+        rgbc.anchor = GridBagConstraints.WEST;
+
+        rgbc.gridy = 0;
+        rgbc.insets = new Insets(0, 0, 5, 0);
+        panelDerecho.add(createFieldLabel("Servicio:"), rgbc);
+        rgbc.gridy = 1;
+        rgbc.insets = new Insets(0, 0, 10, 0);
         JPanel serviceSelection = new JPanel(new BorderLayout(10, 0));
         serviceSelection.setOpaque(false);
         serviceSelection.add(cbServicios, BorderLayout.CENTER);
         btnAñadirServicio = createButton("Añadir", COLOR_ACCENT, COLOR_ACCENT_HOVER,
                 new Dimension(120, 40));
         serviceSelection.add(btnAñadirServicio, BorderLayout.EAST);
-        addControlGroup(card, "Servicio:", serviceSelection, gbc, 3);
+        panelDerecho.add(serviceSelection, rgbc);
 
+        rgbc.gridy = 2;
+        rgbc.insets = new Insets(0, 0, 5, 0);
+        panelDerecho.add(createFieldLabel("Insumo:"), rgbc);
+        rgbc.gridy = 3;
+        rgbc.insets = new Insets(0, 0, 10, 0);
         JPanel supplySelection = new JPanel(new BorderLayout(10, 0));
         supplySelection.setOpaque(false);
         supplySelection.add(cbInsumos, BorderLayout.CENTER);
@@ -183,9 +192,17 @@ public class VistaGenerarServicio extends JFrame {
                 new Dimension(140, 40));
         quantityPanel.add(btnAñadirInsumo);
         supplySelection.add(quantityPanel, BorderLayout.SOUTH);
-        addControlGroup(card, "Insumo:", supplySelection, gbc, 5);
+        panelDerecho.add(supplySelection, rgbc);
 
-        addControlGroup(card, "Método de Pago:", cbMetodosPago, gbc, 7);
+        rgbc.gridy = 4;
+        rgbc.insets = new Insets(0, 0, 5, 0);
+        panelDerecho.add(createFieldLabel("Método de Pago:"), rgbc);
+        rgbc.gridy = 5;
+        rgbc.insets = new Insets(0, 0, 10, 0);
+        panelDerecho.add(cbMetodosPago, rgbc);
+
+        card.add(panelDerecho, BorderLayout.CENTER);
+
         return card;
     }
 
@@ -233,15 +250,7 @@ public class VistaGenerarServicio extends JFrame {
         panel.add(field, gbc);
     }
 
-    private void addControlGroup(JPanel panel, String text, JComponent control,
-            GridBagConstraints gbc, int row) {
-        gbc.gridy = row;
-        gbc.insets = new Insets(0, 0, 5, 0);
-        panel.add(createFieldLabel(text), gbc);
-        gbc.gridy = row + 1;
-        gbc.insets = new Insets(0, 0, 10, 0);
-        panel.add(control, gbc);
-    }
+    
 
     private JPanel createCard(LayoutManager layout) {
         JPanel card = new JPanel(layout) {

@@ -15,10 +15,14 @@ import main.controllers.ServicioController;
 
 import java.awt.*;
 import java.awt.event.*;
+import org.kordamp.ikonli.materialdesign.MaterialDesign;
+import org.kordamp.ikonli.swing.FontIcon;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.sql.*;
 
 import javax.imageio.ImageIO;
@@ -426,22 +430,45 @@ if (command.equals("Control de Insumos")) {
     
 
     private Icon loadImageIcon(String filename, int width, int height) {
-        // 1) Intentar cargar desde classpath (/images/...)
+        URL res = null;
+
         try {
-            URL res = getClass().getResource("/images/" + filename);
+            res = getClass().getResource("/images/" + filename);
             if (res == null) {
                 res = Thread.currentThread().getContextClassLoader().getResource("images/" + filename);
             }
-            if (res != null) {
+        } catch (Exception e) {
+        }
+
+        if (res == null) {
+            try {
+                ProtectionDomain pd = getClass().getProtectionDomain();
+                CodeSource cs = pd == null ? null : pd.getCodeSource();
+                URL classLocation = cs == null ? null : cs.getLocation();
+                if (classLocation != null && "file".equalsIgnoreCase(classLocation.getProtocol())) {
+                    File probe = new File(classLocation.toURI());
+                    for (int i = 0; i < 4 && probe != null; i++) {
+                        File test = new File(probe, "resources" + File.separator + "images" + File.separator + filename);
+                        if (test.isFile()) {
+                            res = test.toURI().toURL();
+                            break;
+                        }
+                        probe = probe.getParentFile();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (res != null) {
+            try {
                 ImageIcon icon = new ImageIcon(res);
                 Image img = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
                 return new ImageIcon(img);
+            } catch (Exception e) {
             }
-        } catch (Exception e) {
-            // ignore and try filesystem
         }
 
-        // 2) Buscar en el sistema de archivos subiendo directorios desde user.dir
         String relPath = "resources" + File.separator + "images" + File.separator + filename;
         File cwd = new File(System.getProperty("user.dir"));
         File found = null;
@@ -455,7 +482,6 @@ if (command.equals("Control de Insumos")) {
             current = current.getParentFile();
         }
 
-        // fallback: check common project folder
         if (found == null) {
             File alt = new File(cwd, "ProyectoIntegradorSemestre3" + File.separator + relPath);
             if (alt.exists()) found = alt;

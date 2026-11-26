@@ -2,7 +2,6 @@
     "java.project.sourcePaths": ["src", "resources"],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
-        "lib/**/*.jar",
         "c:\\Users\\Malolo\\Downloads\\mysql-connector-j-9.3.0.jar",
         "c:\\Users\\Malolo\\Downloads\\iText-5.0.5.jar",
         "librerias/iText-5.0.5.jar",

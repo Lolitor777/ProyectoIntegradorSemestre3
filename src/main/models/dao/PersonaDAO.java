@@ -7,6 +7,7 @@ import main.views.VistaReportes;
 import main.views.VistaGestionClientes;
 import main.views.ListadoAsesoresView;
 
+import java.awt.Component;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -90,14 +91,59 @@ public class PersonaDAO {
                 persona = new Persona();
                 persona.setIdPersona(rs.getInt("id_persona"));
                 persona.setNombrePersona(rs.getString("nombre_persona"));
+                persona.setTelefono(rs.getString("telefono"));
                 persona.setIdRol(rs.getInt("id_rol"));
                 persona.setCorreoElectronico(rs.getString("correo_electronico"));
+                persona.setDireccion(rs.getString("direccion"));
                 persona.setPassword(rs.getString("password"));
             }
         } catch (SQLException e) {
             System.err.println("Error en la validación de credenciales: " + e.getMessage());
         }
         return persona;
+    }
+
+    public boolean actualizarDatosPersonales(Component parent, Persona persona, String nombre,
+            String telefono, String correo, String direccion) {
+        String sql = "UPDATE personas SET nombre_persona = ?, telefono = ?, correo_electronico = ?, direccion = ? "
+                + "WHERE id_persona = ?";
+
+        try (Connection con = DatabaseConnection.getConnection()) {
+            if (con == null) {
+                JOptionPane.showMessageDialog(parent, "No fue posible conectarse con la base de datos.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                return false;
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setString(1, nombre);
+                ps.setString(2, telefono);
+                ps.setString(3, correo);
+                ps.setString(4, direccion);
+                ps.setInt(5, persona.getIdPersona());
+
+                if (ps.executeUpdate() > 0) {
+                    return true;
+                }
+            }
+
+            String sqlExiste = "SELECT 1 FROM personas WHERE id_persona = ?";
+            try (PreparedStatement ps = con.prepareStatement(sqlExiste)) {
+                ps.setInt(1, persona.getIdPersona());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return true;
+                    }
+                }
+            }
+
+            JOptionPane.showMessageDialog(parent, "No se encontró la cuenta para actualizar.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(parent, "No se pudieron actualizar los datos personales: "
+                    + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        return false;
     }
 
     public boolean registrarAsesor(Persona p) {

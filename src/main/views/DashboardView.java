@@ -12,6 +12,7 @@ import main.controllers.ControladorInsumos;
 import main.controllers.ControladorReportes;
 import main.controllers.ControladorGestionClientes;
 import main.controllers.ServicioController;
+import main.models.dao.PersonaDAO;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -39,6 +40,9 @@ public class DashboardView extends JFrame implements ActionListener {
     private JLabel lblServiciosHoy;
     private JLabel lblIngresosHoy;
     private JLabel lblClientesHoy;
+    private JLabel lblNombrePerfil;
+    private JPanel cuadradoInicialPerfil;
+    private String inicialPerfil;
 
     public DashboardView() {
         this(null);
@@ -89,43 +93,42 @@ public class DashboardView extends JFrame implements ActionListener {
         String nombreCompleto = (usuarioLogueado != null && usuarioLogueado.getNombrePersona() != null)
                 ? usuarioLogueado.getNombrePersona()
                 : "Usuario";
-        String[] partesNombre = nombreCompleto.trim().split("\\s+");
-        String primerNombre = partesNombre[0];
-        String inicial = primerNombre.substring(0, 1).toUpperCase();
+        String primerNombre = obtenerPrimerNombre(nombreCompleto);
+        inicialPerfil = primerNombre.substring(0, 1).toUpperCase();
 
         JPanel contenedorPerfil = new JPanel();
         contenedorPerfil.setLayout(new BoxLayout(contenedorPerfil, BoxLayout.Y_AXIS));
         contenedorPerfil.setOpaque(false);
         contenedorPerfil.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel cuadradoInicial = new JPanel() {
+        cuadradoInicialPerfil = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g.create();
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(COLOR_ACCENT);
+                g2d.setColor(COLOR_PRIMARY);
                 g2d.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
                 g2d.setColor(Color.WHITE);
                 g2d.setFont(new Font("SansSerif", Font.BOLD, 24));
                 FontMetrics fm = g2d.getFontMetrics();
-                int x = (getWidth() - fm.stringWidth(inicial)) / 2;
+                int x = (getWidth() - fm.stringWidth(inicialPerfil)) / 2;
                 int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
-                g2d.drawString(inicial, x, y);
+                g2d.drawString(inicialPerfil, x, y);
                 g2d.dispose();
             }
         };
-        cuadradoInicial.setPreferredSize(new Dimension(40, 40));
-        cuadradoInicial.setMaximumSize(new Dimension(40, 40));
-        cuadradoInicial.setMinimumSize(new Dimension(40, 40));
-        cuadradoInicial.setAlignmentX(Component.CENTER_ALIGNMENT);
+        cuadradoInicialPerfil.setPreferredSize(new Dimension(40, 40));
+        cuadradoInicialPerfil.setMaximumSize(new Dimension(40, 40));
+        cuadradoInicialPerfil.setMinimumSize(new Dimension(40, 40));
+        cuadradoInicialPerfil.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel lblNombrePerfil = new JLabel(primerNombre);
+        lblNombrePerfil = new JLabel(primerNombre);
         lblNombrePerfil.setFont(new Font("SansSerif", Font.BOLD, 13));
-        lblNombrePerfil.setForeground(COLOR_ACCENT);
+        lblNombrePerfil.setForeground(COLOR_PRIMARY);
         lblNombrePerfil.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        contenedorPerfil.add(cuadradoInicial);
+        contenedorPerfil.add(cuadradoInicialPerfil);
         contenedorPerfil.add(Box.createVerticalStrut(6));
         contenedorPerfil.add(lblNombrePerfil);
 
@@ -144,7 +147,7 @@ public class DashboardView extends JFrame implements ActionListener {
         btnPerfil.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                btnPerfil.setBorder(createRoundedBorder(COLOR_ACCENT, 1, 18));
+                btnPerfil.setBorder(createRoundedBorder(COLOR_PRIMARY, 1, 18));
             }
 
             @Override
@@ -152,6 +155,7 @@ public class DashboardView extends JFrame implements ActionListener {
                 btnPerfil.setBorder(createRoundedBorder(new Color(220, 220, 220), 1, 18));
             }
         });
+        btnPerfil.addActionListener(e -> mostrarDialogoPerfil());
 
         headerLeft.add(btnPerfil);
         headerLeft.add(Box.createVerticalStrut(10));
@@ -164,6 +168,159 @@ public class DashboardView extends JFrame implements ActionListener {
         header.add(headerLeft, BorderLayout.EAST);
 
         return header;
+    }
+
+    private void mostrarDialogoPerfil() {
+        if (usuarioLogueado == null) {
+            JOptionPane.showMessageDialog(this, "No hay una cuenta autenticada para actualizar.",
+                    "Perfil", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JDialog dialog = new JDialog(this, "Actualizar datos personales", true);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+
+        JPanel root = new JPanel(new BorderLayout(0, 18));
+        root.setBackground(COLOR_BACKGROUND);
+        root.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+
+        JPanel heading = new JPanel(new GridLayout(0, 1, 0, 5));
+        heading.setOpaque(false);
+        JLabel title = new JLabel("Mi perfil", SwingConstants.CENTER);
+        title.setFont(new Font(Font.SERIF, Font.PLAIN, 28));
+        title.setForeground(COLOR_PRIMARY);
+        JLabel subtitle = new JLabel("Actualiza los datos personales de tu cuenta", SwingConstants.CENTER);
+        subtitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        subtitle.setForeground(COLOR_TEXT);
+        heading.add(title);
+        heading.add(subtitle);
+        root.add(heading, BorderLayout.NORTH);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(COLOR_CARD);
+        form.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_ACCENT),
+                BorderFactory.createEmptyBorder(18, 20, 18, 20)));
+
+        JTextField nombre = createProfileField(usuarioLogueado.getNombrePersona());
+        JTextField telefono = createProfileField(usuarioLogueado.getTelefono());
+        JTextField correo = createProfileField(usuarioLogueado.getCorreoElectronico());
+        JTextField direccion = createProfileField(usuarioLogueado.getDireccion());
+
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.weightx = 1;
+        constraints.fill = GridBagConstraints.HORIZONTAL;
+        constraints.anchor = GridBagConstraints.WEST;
+        agregarCampoPerfil(form, constraints, 0, "Nombre completo", nombre);
+        agregarCampoPerfil(form, constraints, 1, "Teléfono", telefono);
+        agregarCampoPerfil(form, constraints, 2, "Correo electrónico", correo);
+        agregarCampoPerfil(form, constraints, 3, "Dirección", direccion);
+        root.add(form, BorderLayout.CENTER);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        actions.setOpaque(false);
+        JButton cancelar = createProfileButton("Cancelar", COLOR_SECONDARY);
+        JButton guardar = createProfileButton("Guardar cambios", COLOR_PRIMARY);
+        actions.add(cancelar);
+        actions.add(guardar);
+        root.add(actions, BorderLayout.SOUTH);
+
+        cancelar.addActionListener(e -> dialog.dispose());
+        guardar.addActionListener(e -> {
+            String nombreValor = nombre.getText().trim();
+            String telefonoValor = telefono.getText().trim();
+            String correoValor = correo.getText().trim();
+            String direccionValor = direccion.getText().trim();
+
+            if (nombreValor.isEmpty() || telefonoValor.isEmpty() || correoValor.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog, "El nombre, el teléfono y el correo son obligatorios.",
+                        "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (nombreValor.length() > 100 || telefonoValor.length() > 15
+                    || correoValor.length() > 100 || direccionValor.length() > 500) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Revisa la longitud máxima: nombre 100, teléfono 15, correo 100 y dirección 500 caracteres.",
+                        "Datos inválidos", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            PersonaDAO personaDAO = new PersonaDAO();
+            if (personaDAO.actualizarDatosPersonales(dialog, usuarioLogueado, nombreValor,
+                    telefonoValor, correoValor, direccionValor)) {
+                usuarioLogueado.setNombrePersona(nombreValor);
+                usuarioLogueado.setTelefono(telefonoValor);
+                usuarioLogueado.setCorreoElectronico(correoValor);
+                usuarioLogueado.setDireccion(direccionValor);
+                actualizarCabeceraPerfil();
+                JOptionPane.showMessageDialog(dialog, "Datos personales actualizados correctamente.",
+                        "Perfil actualizado", JOptionPane.INFORMATION_MESSAGE);
+                dialog.dispose();
+            }
+        });
+
+        dialog.setContentPane(root);
+        dialog.getRootPane().setDefaultButton(guardar);
+        dialog.setSize(520, 560);
+        dialog.setResizable(false);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+    private void agregarCampoPerfil(JPanel form, GridBagConstraints constraints,
+            int row, String labelText, JTextField field) {
+        JLabel label = new JLabel(labelText);
+        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        label.setForeground(COLOR_TEXT);
+        constraints.gridy = row * 2;
+        constraints.insets = new Insets(row == 0 ? 0 : 10, 0, 5, 0);
+        form.add(label, constraints);
+        constraints.gridy = row * 2 + 1;
+        constraints.insets = new Insets(0, 0, row == 3 ? 0 : 2, 0);
+        form.add(field, constraints);
+    }
+
+    private JTextField createProfileField(String value) {
+        JTextField field = new JTextField(value == null ? "" : value);
+        field.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        field.setForeground(COLOR_TEXT);
+        field.setCaretColor(COLOR_PRIMARY);
+        field.setBackground(Color.WHITE);
+        field.setPreferredSize(new Dimension(0, 38));
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(226, 211, 183)),
+                BorderFactory.createEmptyBorder(0, 10, 0, 10)));
+        return field;
+    }
+
+    private JButton createProfileButton(String text, Color color) {
+        JButton button = createRoundedButton(text);
+        button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 13));
+        button.setBackground(color);
+        button.setForeground(Color.WHITE);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        button.setPreferredSize(new Dimension(145, 42));
+        return button;
+    }
+
+    private void actualizarCabeceraPerfil() {
+        String primerNombre = obtenerPrimerNombre(usuarioLogueado.getNombrePersona());
+        inicialPerfil = primerNombre.substring(0, 1).toUpperCase();
+        lblNombrePerfil.setText(primerNombre);
+        cuadradoInicialPerfil.repaint();
+    }
+
+    private String obtenerPrimerNombre(String nombreCompleto) {
+        if (nombreCompleto == null || nombreCompleto.trim().isEmpty()) {
+            return "Usuario";
+        }
+        return nombreCompleto.trim().split("\\s+")[0];
     }
 
     private JPanel createContentPanel() {

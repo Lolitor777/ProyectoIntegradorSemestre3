@@ -16,6 +16,7 @@ public class VistaGenerarServicio extends JFrame {
     private static final Color COLOR_ACCENT_HOVER = new Color(160, 120, 60);
     private static final Color COLOR_TEXT = new Color(78, 64, 67);
     private static final Color COLOR_BORDER = new Color(226, 211, 183);
+    private static final Color COLOR_UPDATE = new Color(60, 170, 100);
 
     public JTextField txtNombreCliente, txtTelefono, txtCorreo, txtDireccion;
     public JCheckBox chkTratamientoDatos;
@@ -40,6 +41,21 @@ public class VistaGenerarServicio extends JFrame {
         root.add(createHeader(), BorderLayout.NORTH);
         root.add(createMainContent(), BorderLayout.CENTER);
         setContentPane(root);
+    }
+
+    public void establecerEstadoRegistroCliente(boolean habilitado) {
+        JTextField[] camposCliente = {
+                txtNombreCliente, txtTelefono, txtCorreo, txtDireccion
+        };
+        for (JTextField campo : camposCliente) {
+            campo.setEnabled(habilitado);
+            campo.setBackground(habilitado ? Color.WHITE : COLOR_BORDER);
+            campo.setDisabledTextColor(COLOR_TEXT);
+        }
+
+        btnRegistrarCliente.setEnabled(habilitado);
+        btnRegistrarCliente.setForeground(habilitado ? Color.WHITE : COLOR_TEXT);
+        btnRegistrarCliente.repaint();
     }
 
     private JPanel createHeader() {
@@ -109,16 +125,33 @@ public class VistaGenerarServicio extends JFrame {
         addClientField(card, "Correo:", txtCorreo, gbc, 5);
         addClientField(card, "Dirección:", txtDireccion, gbc, 7);
 
+        chkTratamientoDatos = new JCheckBox("Tratamiento de datos personales");
+        chkTratamientoDatos.setSelected(true);
+        chkTratamientoDatos.setBackground(Color.WHITE);
+        chkTratamientoDatos.setOpaque(true);
+        chkTratamientoDatos.setForeground(COLOR_TEXT);
+        chkTratamientoDatos.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 13));
+        JPanel checkPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        checkPanel.setOpaque(false);
+        checkPanel.add(chkTratamientoDatos);
+        gbc.gridy = 9;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.insets = new Insets(0, 0, 12, 0);
+        card.add(checkPanel, gbc);
+
         btnRegistrarCliente = createButton("Validar / Registrar Cliente", COLOR_SECONDARY,
                 COLOR_SECONDARY_HOVER, new Dimension(0, 44));
-        gbc.gridy = 9;
-        gbc.insets = new Insets(14, 0, 0, 0);
+        gbc.gridy = 10;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.insets = new Insets(0, 0, 0, 0);
         card.add(btnRegistrarCliente, gbc);
         return card;
     }
 
     private JPanel createServiceCard() {
-        JPanel card = createCard(new BorderLayout(14, 14));
+        JPanel card = createCard(new GridBagLayout());
 
         cbAsesores = createComboBox();
         cbServicios = createComboBox();
@@ -128,82 +161,54 @@ public class VistaGenerarServicio extends JFrame {
         txtCantidadInsumo.setText("1");
         txtCantidadInsumo.setPreferredSize(new Dimension(64, 38));
 
-        // --- PANEL IZQUIERDO: ASESOR Y CHECKBOX ---
-        JPanel panelIzquierdo = new JPanel(new GridBagLayout());
-        panelIzquierdo.setOpaque(false);
-        GridBagConstraints lgbc = new GridBagConstraints();
-        lgbc.gridx = 0;
-        lgbc.weightx = 1;
-        lgbc.fill = GridBagConstraints.HORIZONTAL;
-        lgbc.anchor = GridBagConstraints.WEST;
-
-        lgbc.gridy = 0;
-        lgbc.insets = new Insets(0, 0, 5, 0);
-        panelIzquierdo.add(createFieldLabel("Asesor:"), lgbc);
-        lgbc.gridy = 1;
-        lgbc.insets = new Insets(0, 0, 10, 0);
-        panelIzquierdo.add(cbAsesores, lgbc);
-
-        chkTratamientoDatos = new JCheckBox("Tratamiento de datos personales");
-        chkTratamientoDatos.setSelected(true);
-        chkTratamientoDatos.setBackground(Color.WHITE);
-        lgbc.gridy = 2;
-        lgbc.anchor = GridBagConstraints.CENTER;
-        lgbc.insets = new Insets(0, 0, 10, 0);
-        panelIzquierdo.add(chkTratamientoDatos, lgbc);
-
-        card.add(panelIzquierdo, BorderLayout.WEST);
-
-        // --- PANEL DERECHO: DETALLE ---
-        JPanel panelDerecho = new JPanel(new GridBagLayout());
-        panelDerecho.setOpaque(false);
-        GridBagConstraints rgbc = new GridBagConstraints();
-        rgbc.gridx = 0;
-        rgbc.weightx = 1;
-        rgbc.fill = GridBagConstraints.HORIZONTAL;
-        rgbc.anchor = GridBagConstraints.WEST;
-
-        rgbc.gridy = 0;
-        rgbc.insets = new Insets(0, 0, 5, 0);
-        panelDerecho.add(createFieldLabel("Servicio:"), rgbc);
-        rgbc.gridy = 1;
-        rgbc.insets = new Insets(0, 0, 10, 0);
-        JPanel serviceSelection = new JPanel(new BorderLayout(10, 0));
-        serviceSelection.setOpaque(false);
-        serviceSelection.add(cbServicios, BorderLayout.CENTER);
-        btnAñadirServicio = createButton("Añadir", COLOR_ACCENT, COLOR_ACCENT_HOVER,
+        btnAñadirServicio = createButton("Añadir", COLOR_UPDATE, COLOR_ACCENT_HOVER,
                 new Dimension(120, 40));
-        serviceSelection.add(btnAñadirServicio, BorderLayout.EAST);
-        panelDerecho.add(serviceSelection, rgbc);
+        btnAñadirInsumo = createButton("Añadir", COLOR_UPDATE, COLOR_ACCENT_HOVER,
+                new Dimension(120, 40));
 
-        rgbc.gridy = 2;
-        rgbc.insets = new Insets(0, 0, 5, 0);
-        panelDerecho.add(createFieldLabel("Insumo:"), rgbc);
-        rgbc.gridy = 3;
-        rgbc.insets = new Insets(0, 0, 10, 0);
-        JPanel supplySelection = new JPanel(new BorderLayout(10, 0));
-        supplySelection.setOpaque(false);
-        supplySelection.add(cbInsumos, BorderLayout.CENTER);
-        JPanel quantityPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        quantityPanel.setOpaque(false);
-        quantityPanel.add(createFieldLabel("Cant."));
-        quantityPanel.add(txtCantidadInsumo);
-        btnAñadirInsumo = createButton("Añadir Insumo", COLOR_ACCENT, COLOR_ACCENT_HOVER,
-                new Dimension(140, 40));
-        quantityPanel.add(btnAñadirInsumo);
-        supplySelection.add(quantityPanel, BorderLayout.SOUTH);
-        panelDerecho.add(supplySelection, rgbc);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
 
-        rgbc.gridy = 4;
-        rgbc.insets = new Insets(0, 0, 5, 0);
-        panelDerecho.add(createFieldLabel("Método de Pago:"), rgbc);
-        rgbc.gridy = 5;
-        rgbc.insets = new Insets(0, 0, 10, 0);
-        panelDerecho.add(cbMetodosPago, rgbc);
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 0, 8, 0);
+        card.add(createDetailRow("Asesor:", cbAsesores), gbc);
 
-        card.add(panelDerecho, BorderLayout.CENTER);
+        gbc.gridy = 1;
+        card.add(createDetailRow("Servicio:", cbServicios, btnAñadirServicio), gbc);
+
+        gbc.gridy = 2;
+        card.add(createDetailRow("Insumo:", cbInsumos, txtCantidadInsumo, btnAñadirInsumo), gbc);
+
+        gbc.gridy = 3;
+        gbc.insets = new Insets(0, 0, 0, 0);
+        card.add(createDetailRow("Método de Pago:", cbMetodosPago), gbc);
 
         return card;
+    }
+
+    private JPanel createDetailRow(String label, JComboBox<String> combo, Component... extras) {
+        JPanel row = new JPanel(new BorderLayout(10, 5));
+        row.setOpaque(false);
+        row.add(createFieldLabel(label), BorderLayout.NORTH);
+
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+        center.add(combo, gbc);
+        gbc.weightx = 0;
+        gbc.insets = new Insets(0, 8, 0, 0);
+        for (int i = 0; i < extras.length; i++) {
+            gbc.gridx = i + 1;
+            center.add(extras[i], gbc);
+        }
+        row.add(center, BorderLayout.CENTER);
+        return row;
     }
 
     private JPanel createSupportCard() {
@@ -316,7 +321,9 @@ public class VistaGenerarServicio extends JFrame {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isRollover() ? hoverColor : color);
+                Color buttonColor = !isEnabled() ? COLOR_BORDER
+                        : getModel().isRollover() ? hoverColor : color;
+                g2.setColor(buttonColor);
                 g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 24, 24));
                 g2.dispose();
                 super.paintComponent(g);
@@ -324,6 +331,8 @@ public class VistaGenerarServicio extends JFrame {
         };
         button.setPreferredSize(size);
         button.setForeground(Color.WHITE);
+        button.addPropertyChangeListener("enabled",
+                e -> button.setForeground(button.isEnabled() ? Color.WHITE : COLOR_TEXT));
         button.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
         button.setFocusPainted(false);
         button.setBorderPainted(false);

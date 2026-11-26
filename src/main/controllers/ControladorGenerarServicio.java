@@ -81,11 +81,7 @@ public class ControladorGenerarServicio {
 
         this.vista.chkTratamientoDatos.addItemListener(e -> {
             boolean habilitado = e.getStateChange() == ItemEvent.SELECTED;
-            vista.txtNombreCliente.setEnabled(habilitado);
-            vista.txtTelefono.setEnabled(habilitado);
-            vista.txtCorreo.setEnabled(habilitado);
-            vista.txtDireccion.setEnabled(habilitado);
-            vista.btnRegistrarCliente.setEnabled(habilitado);
+            vista.establecerEstadoRegistroCliente(habilitado);
             actualizarEstadoBotonFactura();
         });
     }

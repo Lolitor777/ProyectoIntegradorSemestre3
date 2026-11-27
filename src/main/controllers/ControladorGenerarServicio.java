@@ -5,9 +5,12 @@ import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
 import java.io.File;
 import java.sql.*;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Date;
 
 import javax.swing.JOptionPane;
 
@@ -23,10 +26,28 @@ import main.views.VistaGenerarServicio;
 class InsumoUsado {
     String nombre;
     int cantidad;
+    double costo;
+    int indiceServicio;
 
-    public InsumoUsado(String nombre, int cantidad) {
+    public InsumoUsado(String nombre, int cantidad, double costo, int indiceServicio) {
         this.nombre = nombre;
         this.cantidad = cantidad;
+        this.costo = costo;
+        this.indiceServicio = indiceServicio;
+    }
+}
+
+class ServicioFacturado {
+    String nombre;
+    String asesor;
+    double precio;
+    double comision;
+
+    public ServicioFacturado(String nombre, String asesor, double precio, double comision) {
+        this.nombre = nombre;
+        this.asesor = asesor;
+        this.precio = precio;
+        this.comision = comision;
     }
 }
 
@@ -46,6 +67,7 @@ public class ControladorGenerarServicio {
     private MetodoPagoDAO mpDAO;
     private FacturaDAO facDAO;
     private List<InsumoUsado> listaInsumosFactura = new ArrayList<>();
+    private List<ServicioFacturado> listaServiciosFactura = new ArrayList<>();
 
     public ControladorGenerarServicio(VistaGenerarServicio vista) {
         this.vista = vista;
@@ -110,6 +132,7 @@ public class ControladorGenerarServicio {
         totalFactura = 0;
         totalComisionesAsesor = 0;
         listaInsumosFactura.clear();
+        listaServiciosFactura.clear();
         vista.txtNombreCliente.setText("");
         vista.txtTelefono.setText("");
         vista.txtCorreo.setText("");
@@ -159,6 +182,7 @@ public class ControladorGenerarServicio {
 
         if (servicio.equals("Seleccione un servicio...") || asesor.equals("Seleccione un asesor...")) {
             JOptionPane.showMessageDialog(vista, "Debe seleccionar por lo menos un servicio y un asesor.");
+            return;
         }
 
         Map<String, Number> detalleFactura = gsDAO.consultarDatosServicio(vista, servicio, asesor);
@@ -171,6 +195,7 @@ public class ControladorGenerarServicio {
         totalFactura += precio;
         totalComisionesAsesor += comision;
         contadorServicios++;
+        listaServiciosFactura.add(new ServicioFacturado(servicio, asesor, precio, comision));
 
         vista.txtAreaDetalle.append(String.format("\nServicio %d: %s\n\tPrecio: %.2f  Comisión: %.2f\n",
                 contadorServicios, servicio, precio, comision));
@@ -192,7 +217,7 @@ public class ControladorGenerarServicio {
         double costo = (Double) detalleInsumo.get("costo");
 
         totalComisionesAsesor -= costo;
-        listaInsumosFactura.add(new InsumoUsado(insumo, cantidad));
+        listaInsumosFactura.add(new InsumoUsado(insumo, cantidad, costo, contadorServicios));
         vista.txtAreaDetalle.append(String.format("\t\t%-15s x %-3d %-15.2f\n", insumo, cantidad, costo));
     }
 
@@ -237,11 +262,11 @@ public class ControladorGenerarServicio {
             descontarInsumosBD();
 
             vista.txtAreaDetalle.append("\n" + repeatChar('=', 40));
-            vista.txtAreaDetalle.append(String.format("\nTOTAL BRUTO: %.2f\nCOMISION TOTAL: %.2f\nTOTAL NETO: %.2f",
+            vista.txtAreaDetalle.append(String.format("\nTOTAL DE LA VENTA: %.2f\nCOMISION ASESOR: %.2f\nINGRESO ESTABLECIMIENTO: %.2f",
                     bruto, totalComisionesAsesor, neto));
             vista.txtAreaDetalle.append("\nNo. SOPORTE: " + folio + "\n" + repeatChar('=', 40));
 
-            exportarFacturaPDF(folio);
+            exportarFacturaPDF(folio, bruto, totalComisionesAsesor, neto);
             idClienteActual = -1;
             actualizarEstadoBotonFactura();
         }
@@ -254,9 +279,8 @@ public class ControladorGenerarServicio {
         return new String(arr);
     }
 
-    private void exportarFacturaPDF(int idFactura) {
-        String contenido = vista.txtAreaDetalle.getText();
-        // Intenta obtener la ruta de forma más segura
+    private void exportarFacturaPDF(int idFactura, double totalVenta, double comisionAsesor,
+            double ingresoEstablecimiento) {
         String home = System.getProperty("user.home");
         File desktop = new File(home, "Desktop");
 
@@ -274,11 +298,122 @@ public class ControladorGenerarServicio {
             }
 
             String archivo = rutaCarpeta + idFactura + ".pdf";
-
-            com.itextpdf.text.Document documento = new com.itextpdf.text.Document();
+            com.itextpdf.text.Rectangle papelTermico = new com.itextpdf.text.Rectangle(
+                    com.itextpdf.text.Utilities.millimetersToPoints(58),
+                    com.itextpdf.text.Utilities.millimetersToPoints(200));
+            com.itextpdf.text.Document documento = new com.itextpdf.text.Document(papelTermico);
             com.itextpdf.text.pdf.PdfWriter.getInstance(documento, new java.io.FileOutputStream(archivo));
+            documento.setMargins(
+                    com.itextpdf.text.Utilities.millimetersToPoints(3),
+                    com.itextpdf.text.Utilities.millimetersToPoints(3),
+                    com.itextpdf.text.Utilities.millimetersToPoints(3),
+                    com.itextpdf.text.Utilities.millimetersToPoints(3));
             documento.open();
-            documento.add(new com.itextpdf.text.Paragraph(contenido));
+
+            com.itextpdf.text.pdf.BaseFont courier = com.itextpdf.text.pdf.BaseFont.createFont(
+                    com.itextpdf.text.pdf.BaseFont.COURIER,
+                    com.itextpdf.text.pdf.BaseFont.WINANSI,
+                    com.itextpdf.text.pdf.BaseFont.EMBEDDED);
+            com.itextpdf.text.Font fuenteNormal = new com.itextpdf.text.Font(courier, 7.2f);
+            com.itextpdf.text.Font fuentePequena = new com.itextpdf.text.Font(courier, 6.2f);
+            com.itextpdf.text.Font fuenteNegrita = new com.itextpdf.text.Font(courier, 7.5f,
+                    com.itextpdf.text.Font.BOLD);
+
+            String rutaLogo = new File("resources/images/logo_cob.png").getAbsolutePath();
+            File archivoLogo = new File(rutaLogo);
+            if (!archivoLogo.exists()) {
+                rutaLogo = new File("bin/images/logo_cob.png").getAbsolutePath();
+                archivoLogo = new File(rutaLogo);
+            }
+            if (archivoLogo.exists()) {
+                com.itextpdf.text.Image logo = com.itextpdf.text.Image.getInstance(archivoLogo.getAbsolutePath());
+                logo.scaleToFit(
+                        com.itextpdf.text.Utilities.millimetersToPoints(48),
+                        com.itextpdf.text.Utilities.millimetersToPoints(20));
+                logo.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+                documento.add(logo);
+            }
+
+            com.itextpdf.text.Paragraph encabezado = new com.itextpdf.text.Paragraph(
+                    "SOPORTE DE SERVICIO",
+                    new com.itextpdf.text.Font(courier, 9, com.itextpdf.text.Font.BOLD));
+            encabezado.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+            encabezado.setSpacingBefore(4);
+            encabezado.setSpacingAfter(4);
+            documento.add(encabezado);
+
+            String fecha = new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date());
+            documento.add(crearLineaPdf("Fecha: " + fecha, fuenteNormal));
+            documento.add(crearLineaPdf("No. SOPORTE: " + idFactura, fuenteNegrita));
+
+            LinkedHashSet<String> asesores = new LinkedHashSet<>();
+            for (ServicioFacturado servicio : listaServiciosFactura) {
+                asesores.add(servicio.asesor);
+            }
+            if (!asesores.isEmpty()) {
+                documento.add(crearLineaPdf("Asesor: " + String.join(", ", asesores), fuenteNormal));
+            }
+
+            documento.add(crearLineaPdf("--------------------------------", fuentePequena));
+
+            com.itextpdf.text.pdf.PdfPTable tablaServicios =
+                    new com.itextpdf.text.pdf.PdfPTable(new float[]{3.1f, 1.1f});
+            tablaServicios.setWidthPercentage(100);
+            tablaServicios.setSpacingAfter(3);
+            tablaServicios.getDefaultCell().setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+
+            for (int i = 0; i < listaServiciosFactura.size(); i++) {
+                ServicioFacturado servicio = listaServiciosFactura.get(i);
+                int indiceServicio = i + 1;
+
+                com.itextpdf.text.pdf.PdfPCell nombreServicio =
+                        crearCeldaPdf(servicio.nombre, fuenteNormal, com.itextpdf.text.Element.ALIGN_LEFT);
+                com.itextpdf.text.pdf.PdfPCell precioServicio =
+                        crearCeldaPdf(String.format("%.2f", servicio.precio), fuenteNormal,
+                                com.itextpdf.text.Element.ALIGN_RIGHT);
+                tablaServicios.addCell(nombreServicio);
+                tablaServicios.addCell(precioServicio);
+
+                com.itextpdf.text.pdf.PdfPCell comisionServicio =
+                        crearCeldaPdf("  Comisión bruta:", fuentePequena,
+                                com.itextpdf.text.Element.ALIGN_LEFT);
+                com.itextpdf.text.pdf.PdfPCell valorComisionServicio =
+                        crearCeldaPdf(String.format("%.2f", servicio.comision), fuentePequena,
+                                com.itextpdf.text.Element.ALIGN_RIGHT);
+                tablaServicios.addCell(comisionServicio);
+                tablaServicios.addCell(valorComisionServicio);
+
+                for (InsumoUsado insumo : listaInsumosFactura) {
+                    if (insumo.indiceServicio == indiceServicio) {
+                        tablaServicios.addCell(crearCeldaPdf(
+                                "    - " + insumo.nombre + " x " + insumo.cantidad,
+                                fuentePequena, com.itextpdf.text.Element.ALIGN_LEFT));
+                        tablaServicios.addCell(crearCeldaPdf(String.format("%.2f", insumo.costo), fuentePequena,
+                                com.itextpdf.text.Element.ALIGN_RIGHT));
+                    }
+                }
+            }
+            documento.add(tablaServicios);
+
+            documento.add(new com.itextpdf.text.Paragraph(
+                    "--------------------------------",
+                    fuentePequena));
+
+            com.itextpdf.text.pdf.PdfPTable tablaTotales =
+                    new com.itextpdf.text.pdf.PdfPTable(new float[]{2f, 1f});
+            tablaTotales.setWidthPercentage(100);
+            tablaTotales.getDefaultCell().setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+
+            agregarTotalPdf(tablaTotales, "TOTAL DE LA VENTA", totalVenta, fuenteNegrita);
+            agregarTotalPdf(tablaTotales, "COMISION ASESOR:", comisionAsesor, fuenteNormal);
+            agregarTotalPdf(tablaTotales, "INGRESO LOCAL:", ingresoEstablecimiento, fuenteNegrita);
+            documento.add(tablaTotales);
+
+            com.itextpdf.text.Paragraph cierre = new com.itextpdf.text.Paragraph(
+                    "\nGracias por su visita", fuentePequena);
+            cierre.setAlignment(com.itextpdf.text.Element.ALIGN_CENTER);
+            documento.add(cierre);
+
             documento.close();
 
             // Confirmación visual
@@ -290,6 +425,32 @@ public class ControladorGenerarServicio {
                     javax.swing.JOptionPane.ERROR_MESSAGE);
             e.printStackTrace();
         }
+    }
+
+    private com.itextpdf.text.Paragraph crearLineaPdf(String texto, com.itextpdf.text.Font fuente) {
+        com.itextpdf.text.Paragraph linea = new com.itextpdf.text.Paragraph(texto, fuente);
+        linea.setLeading(fuente.getCalculatedLeading(1.15f));
+        return linea;
+    }
+
+    private com.itextpdf.text.pdf.PdfPCell crearCeldaPdf(String texto, com.itextpdf.text.Font fuente,
+            int alineacion) {
+        com.itextpdf.text.pdf.PdfPCell celda =
+                new com.itextpdf.text.pdf.PdfPCell(new com.itextpdf.text.Phrase(texto, fuente));
+        celda.setBorder(com.itextpdf.text.Rectangle.NO_BORDER);
+        celda.setHorizontalAlignment(alineacion);
+        celda.setPadding(1);
+        if (alineacion == com.itextpdf.text.Element.ALIGN_RIGHT) {
+            celda.setNoWrap(true);
+        }
+        return celda;
+    }
+
+    private void agregarTotalPdf(com.itextpdf.text.pdf.PdfPTable tabla, String etiqueta, double valor,
+            com.itextpdf.text.Font fuente) {
+        tabla.addCell(crearCeldaPdf(etiqueta, fuente, com.itextpdf.text.Element.ALIGN_LEFT));
+        tabla.addCell(crearCeldaPdf(String.format("%.2f", valor), fuente,
+                com.itextpdf.text.Element.ALIGN_RIGHT));
     }
 
     private void descontarInsumosBD() {
